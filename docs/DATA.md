@@ -41,7 +41,7 @@ An empty text means that the person cleared it. A missing name means that nobody
 - Notes: merged.
 - `when`: Automerge keeps both, and the app asks. Until then every device shows the same one of them.
 - Other fields: every device picks the same one.
-- Deleted on one and changed on another: it stays deleted.
+- Deleted on one and changed on another: it comes back, and SyncKit's sync page says so and offers to delete it again.
 - The same event typed on two devices: the app asks whether it's one.
 
 ## What leaves the library
