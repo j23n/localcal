@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Calendar file</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.apple.ical.ics</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>localcal</string>
+			</array>
+		</dict>
+	</array>
+	<key>LocalcalAppGroup</key>
+	<string>$(LOCALCAL_APP_GROUP)</string>
+	<key>LocalcalKeychain</key>
+	<string>$(LOCALCAL_KEYCHAIN)</string>
+	<key>LocalcalCloudContainer</key>
+	<string>$(LOCALCAL_CLOUD_CONTAINER)</string>
+	<key>LocalcalPeopleGroup</key>
+	<string>$(LOCALCAL_PEOPLE_GROUP)</string>
+	<key>LocalcalPeopleKeychain</key>
+	<string>$(LOCALCAL_PEOPLE_KEYCHAIN)</string>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Shows the calendars on this device beside your own events. They stay where they are.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Scans the code that adds this device.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Finds the people you type, with their addresses and birthdays. Localcal never changes your contacts.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Confirms changes to your devices and your recovery code.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+</dict>
+</plist>

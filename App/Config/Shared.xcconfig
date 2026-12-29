@@ -1,0 +1,50 @@
+// Settings for the app and its widgets. To change one for yourself, put it in
+// Local.xcconfig next to this file, which git ignores and which wins.
+
+LOCALCAL_BUNDLE_ID = com.j23n.localcal
+
+// Without a team there is no iCloud, no shared folder and no shared Keychain.
+// The app then syncs through a folder or Nextcloud, and its widgets are empty.
+// The team comes from Signing.xcconfig in the repository's folder
+// (`make signing TEAM=…`), which git ignores too.
+DEVELOPMENT_TEAM =
+#include? "Local.xcconfig"
+#include? "../../Signing.xcconfig"
+
+// `signed` for any team, because only the empty one has a setting here.
+SIGNED_ = unsigned
+SIGNING = $(SIGNED_$(DEVELOPMENT_TEAM):default=signed)
+
+LOCALCAL_CLOUD_CONTAINER_signed = iCloud.$(LOCALCAL_BUNDLE_ID)
+LOCALCAL_CLOUD_CONTAINER_unsigned =
+LOCALCAL_CLOUD_CONTAINER = $(LOCALCAL_CLOUD_CONTAINER_$(SIGNING))
+
+// What the app shares with its widgets. Its other keys stay in its own group,
+// where the widgets can't read them.
+LOCALCAL_APP_GROUP_signed = group.$(LOCALCAL_BUNDLE_ID)
+LOCALCAL_APP_GROUP_unsigned =
+LOCALCAL_APP_GROUP = $(LOCALCAL_APP_GROUP_$(SIGNING))
+LOCALCAL_KEYCHAIN_signed = $(DEVELOPMENT_TEAM).$(LOCALCAL_BUNDLE_ID).shared
+LOCALCAL_KEYCHAIN_unsigned =
+LOCALCAL_KEYCHAIN = $(LOCALCAL_KEYCHAIN_$(SIGNING))
+
+// What People shares with this app (docs/PEOPLE.md). Empty until People does,
+// and then also in the entitlements.
+LOCALCAL_PEOPLE_GROUP =
+LOCALCAL_PEOPLE_KEYCHAIN =
+
+MAC_IDENTITY_signed = Apple Development
+MAC_IDENTITY_unsigned = -
+MAC_IDENTITY = $(MAC_IDENTITY_$(SIGNING))
+
+APP_ENTITLEMENTS_signed[sdk=macosx*] = App/Config/Mac.entitlements
+APP_ENTITLEMENTS_signed[sdk=iphone*] = App/Config/iPhone.entitlements
+APP_ENTITLEMENTS_unsigned[sdk=macosx*] = App/Config/Mac-unsigned.entitlements
+APP_ENTITLEMENTS_unsigned[sdk=iphone*] =
+APP_ENTITLEMENTS = $(APP_ENTITLEMENTS_$(SIGNING))
+
+WIDGETS_ENTITLEMENTS_signed[sdk=macosx*] = App/Config/MacWidgets.entitlements
+WIDGETS_ENTITLEMENTS_signed[sdk=iphone*] = App/Config/iPhoneWidgets.entitlements
+WIDGETS_ENTITLEMENTS_unsigned[sdk=macosx*] = App/Config/Mac-unsigned.entitlements
+WIDGETS_ENTITLEMENTS_unsigned[sdk=iphone*] =
+WIDGETS_ENTITLEMENTS = $(WIDGETS_ENTITLEMENTS_$(SIGNING))

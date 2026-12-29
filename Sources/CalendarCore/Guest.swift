@@ -42,6 +42,13 @@ public struct Guest: Hashable, Sendable, Identifiable {
 
     public var firstName: String { name.split(separator: " ").first.map(String.init) ?? name }
     public var initials: String { name.initials }
+
+    /// Which of the theme's eight colors they have. Someone from People has the
+    /// same one there.
+    public var color: Int {
+        let known = person.flatMap { $0 == Self.nobody ? nil : $0 }
+        return Int((Hash.value(known ?? name.folded) >> 32) % 8)
+    }
 }
 
 /// FNV-1a, for names that have to be the same on every device and hide nothing.
