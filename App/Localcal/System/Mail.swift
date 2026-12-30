@@ -41,7 +41,7 @@ private struct MailSheet: ViewModifier {
     @Binding var mail: OutgoingMail?
     let done: (Bool) -> Void
 
-    func body(content: Content) -> some View {
+    func body(content: Self.Content) -> some View {
         #if os(iOS)
         content.sheet(item: $mail) { mail in
             let finish = { (isSent: Bool) in self.mail = nil; done(isSent) }

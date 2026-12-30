@@ -52,6 +52,6 @@ struct ReviewPage: View {
     }
 
     private struct QuestionCard: ViewModifier {
-        func body(content: Content) -> some View { content.padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Theme.card, in: .rect(cornerRadius: Theme.radius)).padding(.top, 14) }
+        func body(content: Self.Content) -> some View { content.padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Theme.card, in: .rect(cornerRadius: Theme.radius)).padding(.top, 14) }
     }
 }
