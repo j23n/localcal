@@ -28,10 +28,15 @@ LOCALCAL_KEYCHAIN_signed = $(DEVELOPMENT_TEAM).$(LOCALCAL_BUNDLE_ID).shared
 LOCALCAL_KEYCHAIN_unsigned =
 LOCALCAL_KEYCHAIN = $(LOCALCAL_KEYCHAIN_$(SIGNING))
 
-// What People shares with this app (docs/PEOPLE.md). Empty until People does,
-// and then also in the entitlements.
-LOCALCAL_PEOPLE_GROUP =
-LOCALCAL_PEOPLE_KEYCHAIN =
+// What People shares with this app (docs/PEOPLE.md). Both apps have to belong
+// to the same team, and People's bundle ID names the two groups. They are also
+// in the entitlements.
+LOCALCAL_PEOPLE_GROUP_signed = group.com.j23n.people
+LOCALCAL_PEOPLE_GROUP_unsigned =
+LOCALCAL_PEOPLE_GROUP = $(LOCALCAL_PEOPLE_GROUP_$(SIGNING))
+LOCALCAL_PEOPLE_KEYCHAIN_signed = $(DEVELOPMENT_TEAM).com.j23n.people.shared
+LOCALCAL_PEOPLE_KEYCHAIN_unsigned =
+LOCALCAL_PEOPLE_KEYCHAIN = $(LOCALCAL_PEOPLE_KEYCHAIN_$(SIGNING))
 
 MAC_IDENTITY_signed = Apple Development
 MAC_IDENTITY_unsigned = -
