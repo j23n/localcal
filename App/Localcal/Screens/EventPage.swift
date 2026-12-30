@@ -26,7 +26,7 @@ struct EventPage: View {
 
     var body: some View {
         let content = occurrence.content
-        SheetPage(title: "Event", action: event == nil ? nil : ("Edit", edit)) {
+        SheetPage(title: "Event", action: event == nil ? nil : ("Edit", { edit() })) {
             head(content)
             if let event, event.organizer != nil { invitation(event) }
             if !content.guests.isEmpty { guests(content) }
