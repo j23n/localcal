@@ -36,7 +36,7 @@ final class AppModel {
         let action: () async throws -> Void
     }
 
-    static let log = Logger(subsystem: "com.j23n.localcal", category: "app")
+    nonisolated static let log = Logger(subsystem: "com.j23n.localcal", category: "app")
 
     let library: CalendarLibrary
     /// Runs sync, and has what SyncKit's screens show.
@@ -152,8 +152,8 @@ final class AppModel {
             await people.refresh()
             changed()
             if opening == .loading {
-                let isNew = !defaults.bool(forKey: "hasOpened") && state.agenda.events.isEmpty
-                opening = await isNew && !isDemo && library.engine.phase == .off ? .welcome : .app
+                let isNew = !defaults.bool(forKey: "hasOpened") && state.agenda.events.isEmpty, phase = await library.engine.phase
+                opening = isNew && !isDemo && phase == .off ? .welcome : .app
             }
             if !isDemo { await startSync() }
             for await state in await library.states() {

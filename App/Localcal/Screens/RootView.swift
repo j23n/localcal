@@ -82,7 +82,7 @@ struct RootView: View {
 }
 
 extension UTType {
-    static let calendarFile = UTType("com.apple.ical.ics") ?? .calendarEvent
+    nonisolated static let calendarFile = UTType("com.apple.ical.ics") ?? .calendarEvent
 }
 
 /// What was just done, with a way back, for a few seconds.

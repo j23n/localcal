@@ -8,11 +8,11 @@ import SyncKit
 /// Made-up people and events for trying the app and taking pictures. Start the
 /// app with `-demo`. Nothing is read, kept or sent.
 enum DemoData {
-    static let zone = TimeZone(identifier: "America/New_York") ?? .gmt
-    static let now = LocalTime(day: today, hour: 10, minute: 6).date(in: zone)
-    private static let today = day("2026-12-22")
+    nonisolated static let zone = TimeZone(identifier: "America/New_York") ?? .gmt
+    nonisolated static let now = LocalTime(day: today, hour: 10, minute: 6).date(in: zone)
+    private nonisolated static let today = day("2026-12-22")
 
-    private static func day(_ text: String) -> Day { Day(text) ?? Day(number: 0) }
+    private nonisolated static func day(_ text: String) -> Day { Day(text) ?? Day(number: 0) }
 
     // These IDs give everyone the color they have in the design.
     static let people: [KnownPerson] = [
