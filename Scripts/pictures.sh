@@ -15,13 +15,15 @@ screens=(
   "day-dark|" "month-dark|-tab month" "event-dark|-show event" "new-dark|-show new"
 )
 
-case $kind in iPad) type=$(xcrun simctl list devicetypes | grep -o 'com.apple.*iPad-Pro-13[^)]*' | tail -1) ;; *) type=$(xcrun simctl list devicetypes | grep -oE 'com.apple.CoreSimulator.SimDeviceType.iPhone-[0-9]+' | sort -t- -k2 -n | tail -1) ;; esac
+case $kind in iPad) type=$(xcrun simctl list devicetypes | grep -o 'com.apple.*iPad-Pro-13[^)]*' | tail -1) ;; *) type=$(xcrun simctl list devicetypes | grep -oE 'com.apple.CoreSimulator.SimDeviceType.iPhone-[0-9]+\)' | tr -d ')' | sort -t- -k2 -n | tail -1) ;; esac
 runtime=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS[^ ]*' | tail -1)
 device=$(xcrun simctl create localcal-pictures "$type" "$runtime")
 trap 'xcrun simctl delete "$device"' EXIT
 xcrun simctl boot "$device"
 xcrun simctl bootstatus "$device" > /dev/null
 xcrun simctl status_bar "$device" override --time 10:06 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
+# Without the page about sliding over the keys.
+xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
 xcrun simctl install "$device" "$app"
 bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
 
@@ -36,6 +38,8 @@ for screen in "${screens[@]}"; do
   for _ in $(seq 100); do [[ -e $ready ]] && break; sleep 0.2; done
   [[ -e $ready ]] || echo "$name wasn’t ready after 20 seconds" >&2
   rm -f "$ready"
+  # The keyboard and the pages come to rest.
+  sleep 1
   xcrun simctl io "$device" screenshot "$out/$kind-$name.png" 2> /dev/null
   echo "$name"
 done
