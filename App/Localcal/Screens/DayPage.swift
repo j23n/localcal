@@ -10,7 +10,7 @@ struct DayPage: View {
         VStack(spacing: 0) {
             header.padding(.horizontal, Theme.margin).padding(.top, 8)
             WeekStrip().padding(.horizontal, 8).padding(.top, 8)
-            above.padding(.horizontal, Theme.margin).padding(.top, 8)
+            above.padding(.horizontal, Theme.margin).padding(.vertical, 8)
             DayTimeline()
         }
         .frame(maxWidth: 900).frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.page)

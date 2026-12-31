@@ -25,7 +25,7 @@ struct MonthPage: View {
 
     private var header: some View {
         HStack(spacing: 0) {
-            Text("\(Phrases.month(first)) \(String(first.year))").font(.system(size: isBeside ? 20 : 26, weight: .heavy)).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+            Text("\(Phrases.month(first)) \(String(first.year))").font(.system(size: isBeside ? 20 : 26, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.7).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             Button("Month before", systemImage: "chevron.left") { go(-1) }
             Button("Month after", systemImage: "chevron.right") { go(1) }
