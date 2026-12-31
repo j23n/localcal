@@ -72,6 +72,37 @@ struct ShareTests {
         #expect(EventsSnapshot(agenda, now: now.addingTimeInterval(60), zone: berlin).says(snapshot))
     }
 
+    /// The files are the example in People's docs/days.md, which its own tests open too.
+    @Test func opensTheExampleFromPeople() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let key = Data(0..<32)
+        func save(_ text: String, _ path: String) throws -> SealedFile {
+            let file = SealedFile(folder.appending(path: path), key: key)
+            try FileManager.default.createDirectory(at: file.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try #require(Data(base64Encoded: text, options: .ignoreUnknownCharacters)).write(to: file.url)
+            return file
+        }
+        let people = try #require(try PeopleSnapshot.read(save("""
+        eHl6e3x9fn+AgYKDanSCv/hDtOQLymuChSMWe/axAVultaKGGR02b6mUZm/5Co4ZBRTgJMdWtmCP2ihZUWoMWNwuvi6yhXG4Dw9rG25SXj3YJJdnd/099oZ1
+        HUmTVFSB63sW/uc83nbVSmZuufNtUkAm3508AvUYJECV4AoqbzYXvfvOtkMVuPGyKzPz6RLgOaP6Q+WK4wxuRQo4b25bRjhmOUv9TivheWS/rZUKCaGqlhB5
+        FS455Thj/TY5TFV/Vdw7BlCLB6xZ9eljDJD/JbYEOe9hFzzMh69Yu1AQ7v7EcUQU/1UaC5ECPVU7uJIsMpbK6saXVO3wPeHWgnIAdzZbzYEU/uZfwSXX8quE
+        zuYpQrVQih7sfY6elVNwV5Nnx1t1xrXN7dv6b33RCam2AdMSi96vRS9WUqUH8T93nUWL9TjxIO00VaM=
+        """, PeopleSnapshot.fileName))).people
+        #expect(people.map(\.name) == ["Ines Cardoso", "Jonas Weber"])
+        #expect(people[1].photo == nil)
+        let path = try #require(people[0].photo.flatMap(PeopleSnapshot.photoPath))
+        #expect(path == "photos/0f8e2c5ab1d94736a2c07be4915d3f68.sealed")
+        let photo = try #require(try save("""
+        ZGVmZ2hpamtsbW5vt8Mhhnn5HNh3JF/p22Vq/ELDBgp0t/Mxp8q+XOy3tFOD/1feUAm7LL/YUBrYapv1Jmvah3UvJXevrPe8lxgk4HkcqFWLzo6DG/FO6Lwh
+        VmbYsaWSYFwlbXsO7cQ4ElJPkFmxViVmkzAXlIOrBqkcTIaPJLtl3R2QFt03FX4QrGOWOzwMzZbmj23t8qEtJPgmMmNZ4vTvIjaVNdrpRLVaOpAgL1wQ3GHj
+        anqh9f11oN+XDgmpIrNTzngBEUjCgB/Oyi8G6qgVdAK9u2t3VTvyCEBIlgKHWAy98hgC1Ozl7i9OMqP6o4UrPhqsXNGoVYDRUNYHq/c7KcvT4RtrIj76m3dz
+        ioB9KZTWvQjWeyKmEhOpi087pi5wWtnjT0XvekRz0/QVa3hlvehgmFac8/fWqwcRW+lJBU7YGtluGtbQbCmgUe3xGwgR7ILYAzWaeWclt+gLP4UC7di01quG
+        L7bOFtqE1p5oFzj4sZG05VoF6XgGyaRXn8bvtwYX/Efhgp0IOghS11Xd9iv4XieWLQ==
+        """, path).readData())
+        #expect(photo.count == 381)
+        #expect(SHA256.hash(data: photo).map { String($0 >> 4, radix: 16) + String($0 & 15, radix: 16) }.joined() == "3177d1366871bc464a13a5e912f641b17581469d6e9a6bbe2581b3c42dae7f6a")
+    }
+
     @Test func aPhotoIsReadAsItIs() throws {
         defer { try? FileManager.default.removeItem(at: folder) }
         let path = try #require(PeopleSnapshot.photoPath("0123456789abcdef0123456789abcdef.sealed")), photo = Data([0xFF, 0xD8, 0, 1, 2]), key = Data(repeating: 7, count: 32)
