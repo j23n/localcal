@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>LocalcalAppGroup</key>
-	<string>$(LOCALCAL_APP_GROUP)</string>
-	<key>LocalcalKeychain</key>
-	<string>$(LOCALCAL_KEYCHAIN)</string>
+	<key>DaysAppGroup</key>
+	<string>$(DAYS_APP_GROUP)</string>
+	<key>DaysKeychain</key>
+	<string>$(DAYS_KEYCHAIN)</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>

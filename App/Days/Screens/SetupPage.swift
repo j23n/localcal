@@ -7,7 +7,7 @@ struct SetupPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Set up Localcal").font(.system(size: 30, weight: .heavy)).foregroundStyle(Theme.ink).padding(.top, 32)
+                Text("Set up Days").font(.system(size: 30, weight: .heavy)).foregroundStyle(Theme.ink).padding(.top, 32)
                 Text("All of it can wait. It’s in Settings too.").font(.system(size: Theme.text)).foregroundStyle(Theme.muted)
                 CalendarsCard()
                 PeopleCard()
@@ -56,7 +56,7 @@ private struct PeopleCard: View {
 
     var body: some View {
         let usesPeople = model.people.source == .people
-        SetupCard(icon: "person.2", title: usesPeople ? "People" : "Contacts", detail: usesPeople ? "Localcal knows the people in your People app, with their birthdays and who is due." : "Finds whom you mean when you type a name, and shows birthdays. Without it, guests are names that you type.", hue: .green) {
+        SetupCard(icon: "person.2", title: usesPeople ? "People" : "Contacts", detail: usesPeople ? "Days knows the people in your People app, with their birthdays and who is due." : "Finds whom you mean when you type a name, and shows birthdays. Without it, guests are names that you type.", hue: .green) {
             if usesPeople { Label("\(model.people.people.count) people connected", systemImage: "checkmark").font(.system(size: Theme.text, weight: .semibold)) } else {
                 switch model.people.permission {
                 case .notAsked: Button("Continue") { Task { await model.people.ask() } }.buttonStyle(.pill(.filled(.green)))

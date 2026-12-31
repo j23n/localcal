@@ -2,7 +2,7 @@
 @.apple-ci/claude/apps.md
 @.apple-ci/claude/synckit.md
 
-# Localcal
+# Days
 
 A local-first calendar for iPhone, iPad and Mac. The README says what it does, [docs/DATA.md](docs/DATA.md) how events are stored, and [docs/PEOPLE.md](docs/PEOPLE.md) what the People app would share with it.
 
@@ -10,6 +10,7 @@ A local-first calendar for iPhone, iPad and Mac. The README says what it does, [
 
 - **There is no CI.** Nothing on GitHub builds this repository. Build, test and take pictures on the owner's Mac with the `make` commands below. In a session without a Mac, say what wasn't built.
 - **Not used here:** FeedbackKit, the TestFlight workflow, and Claude's workflows on GitHub.
+- This repository is still called `localcal`, the app's first name.
 - The bundle ID, iCloud and what is shared are set in `App/Config/Shared.xcconfig`. Never read or change `Local.xcconfig` or `Signing.xcconfig`.
 
 ## Where things go
@@ -19,7 +20,7 @@ A local-first calendar for iPhone, iPad and Mac. The README says what it does, [
 | `Sources/CalendarCore` | Days, repeats, events, calendar files, typed text, phrases | Foundation |
 | `Sources/CalendarShare` | The sealed files for the widgets and from People | CalendarCore, Swift Crypto |
 | `Sources/CalendarLibrary` | The synced library | The two above, SyncKit, SyncKitUI, Automerge |
-| `App/Localcal` | The screens, and what talks to the system | All |
+| `App/Days` | The screens, and what talks to the system | All |
 | `App/Widgets` | Widgets, the control and the Live Activity | CalendarCore and CalendarShare |
 | `App/Shared` | Colors, links and places that both need | CalendarCore and CalendarShare |
 
@@ -27,7 +28,7 @@ A local-first calendar for iPhone, iPad and Mac. The README says what it does, [
 - Only `CalendarLibrary` touches an Automerge document or SyncKit's engine.
 - A decision goes into the package, where a test can check it. The app has no tests.
 - The screens for sync are SyncKit's. A problem in one is fixed there, not worked around here.
-- Dependencies are the ones in `Package.swift`. Each needs its license in `App/Localcal/Licenses` and a line in `Acknowledgment.all`.
+- Dependencies are the ones in `Package.swift`. Each needs its license in `App/Days/Licenses` and a line in `Acknowledgment.all`.
 
 ## Rules
 

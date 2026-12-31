@@ -208,7 +208,7 @@ struct EventPage: View {
             #else
             Button("Open Calendar", systemImage: "calendar") { if let url = URL(string: "ical://") { openURL(url) } }.buttonStyle(.pill(.plain, fills: true))
             #endif
-            Footnote("This event is in another calendar on this \(AppModel.device). Only your notes about it are in Localcal.")
+            Footnote("This event is in another calendar on this \(AppModel.device). Only your notes about it are in Days.")
         }.padding(.top, 24)
     }
 }

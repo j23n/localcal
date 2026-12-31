@@ -36,7 +36,7 @@ final class AppModel {
         let action: () async throws -> Void
     }
 
-    nonisolated static let log = Logger(subsystem: "com.j23n.localcal", category: "app")
+    nonisolated static let log = Logger(subsystem: "com.j23n.days", category: "app")
 
     let library: CalendarLibrary
     /// Runs sync, and has what SyncKit's screens show.
@@ -120,7 +120,7 @@ final class AppModel {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-demo") { return try DemoData.model() }
         #endif
-        let bundle = Bundle.main.bundleIdentifier ?? "com.j23n.localcal"
+        let bundle = Bundle.main.bundleIdentifier ?? "com.j23n.days"
         let secrets = KeychainSecretStore(service: bundle + ".sync", fallsBackToLoginKeychain: true)
         var folder = URL.applicationSupportDirectory.appending(path: bundle)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -137,11 +137,11 @@ final class AppModel {
         #endif
         var cloud: CloudKitObjectStore?
         // CloudKit stops an app that isn't signed for it.
-        if let container = Bundle.main.object(forInfoDictionaryKey: "LocalcalCloudContainer") as? String, !container.isEmpty { cloud = CloudKitObjectStore(container: container, folder: sync, secrets: secrets) }
+        if let container = Bundle.main.object(forInfoDictionaryKey: "DaysCloudContainer") as? String, !container.isEmpty { cloud = CloudKitObjectStore(container: container, folder: sync, secrets: secrets) }
         let place = SyncPlace.make(cloud: cloud, folder: folder.appending(path: "service"), secrets: secrets, deviceName: name, defaults: .standard)
         // The ID goes into everything that syncs, so it isn't the bundle's:
         // a test build has another one of those.
-        let library = try CalendarLibrary(app: "com.j23n.localcal", folder: sync, place: place, secrets: secrets, deviceName: name, deviceKind: device.lowercased())
+        let library = try CalendarLibrary(app: "com.j23n.days", folder: sync, place: place, secrets: secrets, deviceName: name, deviceKind: device.lowercased())
         return AppModel(library: library, defaults: .standard, device: DeviceCalendars(defaults: .standard), people: PeopleModel())
     }
 

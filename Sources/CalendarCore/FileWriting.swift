@@ -56,7 +56,7 @@ extension CalendarFile {
     }
 
     private static func file(_ method: Method, name: String? = nil, _ parts: [FilePart]) -> Data {
-        var calendar = FilePart(name: "VCALENDAR", lines: [FileLine("VERSION", "2.0"), FileLine("PRODID", "-//j23n//Localcal//EN"), FileLine("CALSCALE", "GREGORIAN"), FileLine("METHOD", method.rawValue)])
+        var calendar = FilePart(name: "VCALENDAR", lines: [FileLine("VERSION", "2.0"), FileLine("PRODID", "-//j23n//Days//EN"), FileLine("CALSCALE", "GREGORIAN"), FileLine("METHOD", method.rawValue)])
         if let name { calendar.lines.append(FileLine("X-WR-CALNAME", FileLine.escaped(name))) }
         var zones: [String: (from: Date, to: Date)] = [:]
         for part in parts {

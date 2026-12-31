@@ -144,7 +144,7 @@ public struct Event: Identifiable, Hashable, Sendable {
 
     public subscript(_ field: String) -> String? { all[field] }
 
-    public var uid: String { all[Field.uid] ?? (id.split(separator: ":").last.map(String.init) ?? id) + "@localcal" }
+    public var uid: String { all[Field.uid] ?? (id.split(separator: ":").last.map(String.init) ?? id) + "@days" }
     public var sequence: Int { all[Field.sequence].flatMap { Int($0) } ?? 0 }
     public var isRepeating: Bool { content.rule != nil || !extras.isEmpty }
     /// Whether its file repeats it in a way that this app can't follow, such as

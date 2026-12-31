@@ -1,7 +1,7 @@
 #!/bin/bash
 # Opens each screen with made-up people and takes a picture of it, in a simulator
 # of its own that is deleted afterwards.
-# Usage: Scripts/pictures.sh <path to Localcal.app> <folder> [iPhone|iPad] [name…]
+# Usage: Scripts/pictures.sh <path to Days.app> <folder> [iPhone|iPad] [name…]
 set -euo pipefail
 app=$1 out=$2 kind=${3:-iPhone}
 shift 3 2>/dev/null || shift $#
@@ -17,7 +17,7 @@ screens=(
 
 case $kind in iPad) type=$(xcrun simctl list devicetypes | grep -o 'com.apple.*iPad-Pro-13[^)]*' | tail -1) ;; *) type=$(xcrun simctl list devicetypes | grep -oE 'com.apple.CoreSimulator.SimDeviceType.iPhone-[0-9]+\)' | tr -d ')' | sort -t- -k2 -n | tail -1) ;; esac
 runtime=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS[^ ]*' | tail -1)
-device=$(xcrun simctl create localcal-pictures "$type" "$runtime")
+device=$(xcrun simctl create days-pictures "$type" "$runtime")
 trap 'xcrun simctl delete "$device"' EXIT
 xcrun simctl boot "$device"
 xcrun simctl bootstatus "$device" > /dev/null

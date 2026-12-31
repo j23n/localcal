@@ -26,20 +26,20 @@
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>localcal</string>
+				<string>days</string>
 			</array>
 		</dict>
 	</array>
-	<key>LocalcalAppGroup</key>
-	<string>$(LOCALCAL_APP_GROUP)</string>
-	<key>LocalcalKeychain</key>
-	<string>$(LOCALCAL_KEYCHAIN)</string>
-	<key>LocalcalCloudContainer</key>
-	<string>$(LOCALCAL_CLOUD_CONTAINER)</string>
-	<key>LocalcalPeopleGroup</key>
-	<string>$(LOCALCAL_PEOPLE_GROUP)</string>
-	<key>LocalcalPeopleKeychain</key>
-	<string>$(LOCALCAL_PEOPLE_KEYCHAIN)</string>
+	<key>DaysAppGroup</key>
+	<string>$(DAYS_APP_GROUP)</string>
+	<key>DaysKeychain</key>
+	<string>$(DAYS_KEYCHAIN)</string>
+	<key>DaysCloudContainer</key>
+	<string>$(DAYS_CLOUD_CONTAINER)</string>
+	<key>DaysPeopleGroup</key>
+	<string>$(DAYS_PEOPLE_GROUP)</string>
+	<key>DaysPeopleKeychain</key>
+	<string>$(DAYS_PEOPLE_KEYCHAIN)</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSCalendarsFullAccessUsageDescription</key>
@@ -47,7 +47,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Scans the code that adds this device.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>Finds the people you type, with their addresses and birthdays. Localcal never changes your contacts.</string>
+	<string>Finds the people you type, with their addresses and birthdays. Days never changes your contacts.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Confirms changes to your devices and your recovery code.</string>
 	<key>NSSupportsLiveActivities</key>

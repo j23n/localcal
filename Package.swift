@@ -10,7 +10,7 @@ let automergeLinker: [LinkerSetting] = []
 #endif
 
 let package = Package(
-    name: "Localcal",
+    name: "Days",
     defaultLocalization: "en",
     platforms: [.macOS(.v26), .iOS(.v26)],
     products: [

@@ -4,8 +4,8 @@ import Foundation
 /// Where the app leaves files for its widgets, and where it finds what People
 /// left. A build without a team has neither.
 nonisolated enum SharePlace {
-    static let widgets = place(group: "LocalcalAppGroup", keychain: "LocalcalKeychain", service: "widgets")
-    static let people = place(group: "LocalcalPeopleGroup", keychain: "LocalcalPeopleKeychain", service: "localcal")
+    static let widgets = place(group: "DaysAppGroup", keychain: "DaysKeychain", service: "widgets")
+    static let people = place(group: "DaysPeopleGroup", keychain: "DaysPeopleKeychain", service: "days")
 
     struct Place: Sendable {
         let folder: URL
@@ -35,7 +35,7 @@ nonisolated enum AppLink {
 
     private static func url(_ host: String, _ id: String) -> URL? {
         var parts = URLComponents()
-        (parts.scheme, parts.host) = ("localcal", host)
+        (parts.scheme, parts.host) = ("days", host)
         if !id.isEmpty { parts.queryItems = [URLQueryItem(name: "id", value: id)] }
         return parts.url
     }
@@ -43,7 +43,7 @@ nonisolated enum AppLink {
     enum Target: Equatable { case event(String), day(String), new }
 
     static func read(_ url: URL) -> Target? {
-        guard url.scheme == "localcal", let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        guard url.scheme == "days", let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
         let id = parts.queryItems?.first { $0.name == "id" }?.value
         return switch parts.host {
         case "event": id.map(Target.event)

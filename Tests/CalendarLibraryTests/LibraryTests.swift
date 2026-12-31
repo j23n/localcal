@@ -12,13 +12,13 @@ private final class MemorySecrets: SecretStore, @unchecked Sendable {
     func remove(_ name: String) throws { lock.withLock { values[name] = nil } }
 }
 
-private let appID = "com.example.localcal"
+private let appID = "com.example.days"
 private func day(_ text: String) -> Day { Day(text)! }
 private func when(_ text: String) -> When { When(text)! }
 
 /// Devices of one person, with a folder to sync through.
 private final class World {
-    let folder = FileManager.default.temporaryDirectory.appending(path: "localcal-" + UUID().uuidString)
+    let folder = FileManager.default.temporaryDirectory.appending(path: "days-" + UUID().uuidString)
     private var secrets: [String: MemorySecrets] = [:]
 
     func device(_ name: String) async throws -> CalendarLibrary {

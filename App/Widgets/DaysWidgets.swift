@@ -5,7 +5,7 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct LocalcalWidgets: WidgetBundle {
+struct DaysWidgets: WidgetBundle {
     var body: some Widget {
         TodayWidget()
         NextWidget()
@@ -79,7 +79,7 @@ private struct TodayView: View {
                 Text("\(entry.today.day)").font(.system(size: 20, weight: .heavy)).foregroundStyle(Theme.ink)
             }
             ForEach(entry.birthdays.prefix(1), id: \.self) { name in Label(name, systemImage: "birthday.cake").font(.system(size: 12, weight: .semibold)).foregroundStyle(Hue.green.ink).lineLimit(1) }
-            if items.isEmpty { Text(entry.glance == nil ? "Open Localcal once" : "Nothing more today").font(.system(size: 13)).foregroundStyle(Theme.muted) }
+            if items.isEmpty { Text(entry.glance == nil ? "Open Days once" : "Nothing more today").font(.system(size: 13)).foregroundStyle(Theme.muted) }
             ForEach(items.prefix(most)) { item in if let url = AppLink.event(item.id) { Link(destination: url) { row(item) } } }
             if items.count > most { Text("\(items.count - most) more").font(.system(size: 11)).foregroundStyle(Theme.muted) }
             Spacer(minLength: 0)
@@ -150,7 +150,7 @@ private struct NextView: View {
             let hue = Hue.number(item?.color)
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.map { isOn ? "Now, until \(entry.phrases.time($0.end))" : when($0) } ?? "Next").font(.system(size: 13, weight: .semibold))
-                Text(item?.title ?? (entry.glance == nil ? "Open Localcal once" : "Nothing planned")).font(.system(size: 19, weight: .heavy)).lineLimit(3).minimumScaleFactor(0.8).privacySensitive()
+                Text(item?.title ?? (entry.glance == nil ? "Open Days once" : "Nothing planned")).font(.system(size: 19, weight: .heavy)).lineLimit(3).minimumScaleFactor(0.8).privacySensitive()
                 Spacer(minLength: 0)
                 if let place = item?.place { Label(place, systemImage: "mappin.and.ellipse").font(.system(size: 12, weight: .medium)).lineLimit(1).privacySensitive() }
             }.foregroundStyle(hue.ink).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -170,7 +170,7 @@ struct NewEventControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "new") {
             ControlWidgetButton(action: NewEventIntent()) { Label("New Event", systemImage: "calendar.badge.plus") }
-        }.displayName("New Event").description("Opens Localcal with a new event.")
+        }.displayName("New Event").description("Opens Days with a new event.")
     }
 }
 

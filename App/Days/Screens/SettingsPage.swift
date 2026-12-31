@@ -27,7 +27,7 @@ struct SettingsPage: View {
                     you
                     files
                     Card { LinkRow(title: "Acknowledgments") { path.append(.acknowledgments) } }.padding(.top, 22)
-                    Footnote("Localcal \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
+                    Footnote("Days \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                 }.frame(maxWidth: 640).padding(.horizontal, Theme.margin).padding(.bottom, 24).frame(maxWidth: .infinity)
             }
             .background(Theme.page).navigationTitle("Settings").inlineTitle()
@@ -38,7 +38,7 @@ struct SettingsPage: View {
         #if os(macOS)
         .frame(minWidth: 500, idealWidth: 560, minHeight: 560, idealHeight: 720)
         #endif
-        .fileExporter(isPresented: $isExporting, item: exported, contentTypes: [.calendarFile], defaultFilename: "Localcal.ics") { result in if case let .failure(error) = result { model.fail(error) } }
+        .fileExporter(isPresented: $isExporting, item: exported, contentTypes: [.calendarFile], defaultFilename: "Days.ics") { result in if case let .failure(error) = result { model.fail(error) } }
         .onAppear {
             preferences = model.state.preferences
             #if DEBUG
@@ -81,7 +81,7 @@ struct SettingsPage: View {
                         Button { path.append(.calendar(calendar.id)) } label: {
                             HStack(spacing: 12) {
                                 Circle().fill(Hue.number(calendar.color).ink).frame(width: 12, height: 12)
-                                TwoLines(title: calendar.name, detail: "In Localcal, encrypted")
+                                TwoLines(title: calendar.name, detail: "In Days, encrypted")
                                 Spacer(minLength: 0)
                             }.contentShape(.rect)
                         }.buttonStyle(.plain)
@@ -128,7 +128,7 @@ struct SettingsPage: View {
                 switch (model.people.source, model.people.permission) {
                 case (.people, _): TwoLines(title: "Connected to People", detail: "\(model.people.people.count) people").row()
                 case (_, .notAsked): LinkRow(title: "Use your contacts", detail: "Finds whom you mean, and shows birthdays") { Task { await model.people.ask() } }
-                case (_, .allowed): TwoLines(title: "Uses your contacts", detail: "\(model.people.people.count) people. Localcal never changes them").row()
+                case (_, .allowed): TwoLines(title: "Uses your contacts", detail: "\(model.people.people.count) people. Days never changes them").row()
                 case (_, .denied): systemSettings("Contacts are turned off", "Allow them in the system’s settings", pane: "Privacy_Contacts")
                 }
             }

@@ -12,7 +12,7 @@ enum Kind {
 extension SyncApp {
     /// This app's part of the store. The ID never changes once anything has
     /// synced: other devices would no longer find the library.
-    static func localcal(id: String) -> SyncApp {
+    static func days(id: String) -> SyncApp {
         SyncApp(id: id) { entity in [Kind.event, Kind.mark].contains(entity.kind) ? notes : nil }
     }
 
