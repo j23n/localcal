@@ -70,6 +70,7 @@ final class AppModel {
     /// People the person doesn't want suggested today.
     private(set) var notNow: Set<String> = []
     private var publishing: Task<Void, Never>?
+    private var sharing: Task<Void, Never>?
     /// Until then the library looks empty, and People would take that for deleted events.
     private var hasLoaded = false
 
@@ -214,6 +215,7 @@ final class AppModel {
         state = await library.state
         changed()
         await publishing?.value
+        await sharing?.value
     }
 
     /// Works out again what the screens show.
@@ -228,11 +230,9 @@ final class AppModel {
     /// Alerts, widgets and search, a moment after the last change.
     private func publish() {
         guard !isDemo else { return }
-        let before = publishing
-        before?.cancel()
+        share()
+        publishing?.cancel()
         publishing = Task {
-            // Two at once could leave the older file.
-            await before?.value
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
             let own = state.agenda.occurrences(in: (today - 1)...(today + 366), zone: zone)
@@ -241,10 +241,23 @@ final class AppModel {
             let shown = occurrences(in: today...last), birthdays = directory.birthdays(in: today...last).map { Glance.Birthday(day: $0.day, name: $0.person.name) }
             Glances.publish(Glance(shown, birthdays: birthdays, madeAt: Date()) { color(of: $0) })
             await Search.index(own)
-            if hasLoaded { await PeopleEvents.publish(sharesWithPeople ? state.agenda : nil, now: Date(), zone: zone) }
             #if os(iOS)
             await LockScreen.plan(showsOnLockScreen ? shown.filter { $0.event != nil } : [], now: Date()) { color(of: $0) }
             #endif
+        }
+    }
+
+    /// The file for People. On its own, because the system's search can take
+    /// minutes, and a file that the person took back has to go now.
+    private func share() {
+        let before = sharing
+        before?.cancel()
+        sharing = Task {
+            // Two at once could leave the older file.
+            await before?.value
+            if sharesWithPeople { try? await Task.sleep(for: .seconds(1)) }
+            guard !Task.isCancelled, hasLoaded || !sharesWithPeople else { return }
+            await PeopleEvents.publish(sharesWithPeople ? state.agenda : nil, now: Date(), zone: zone)
         }
     }
 
