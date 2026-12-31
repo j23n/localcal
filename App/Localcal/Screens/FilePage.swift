@@ -45,7 +45,7 @@ private struct ImportPage: View {
             if file.ignored > 0 { Footnote("Tasks and other things that aren’t events stay out.") }
             if !plan.isEmpty, model.state.calendars.count > 1 {
                 SectionTitle("Add to")
-                Card { Picker("Calendar", selection: $calendar) { ForEach(model.state.calendars) { Text($0.name).tag($0.id) } }.font(.system(size: Theme.text)).row() }
+                Card { PickerRow("Calendar", selection: $calendar) { ForEach(model.state.calendars) { Text($0.name).tag($0.id) } } }
             }
         } bottom: {
             if plan.isEmpty { EmptyView() } else { Button(label) { add() }.buttonStyle(.pill(fills: true)).disabled(entries.isEmpty || isWorking) }

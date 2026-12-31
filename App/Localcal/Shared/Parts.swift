@@ -137,6 +137,26 @@ extension FactRow where Value == Text {
     init(_ label: String, _ value: String) { self.init(label) { Text(value) } }
 }
 
+/// A choice from a menu. Outside a form, iOS leaves out a picker's own label.
+struct PickerRow<Value: Hashable, Options: View>: View {
+    let label: String
+    @Binding var selection: Value
+    @ViewBuilder let options: Options
+    init(_ label: String, selection: Binding<Value>, @ViewBuilder options: () -> Options) { (self.label, _selection, self.options) = (label, selection, options()) }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(label).accessibilityHidden(true)
+            Spacer(minLength: 0)
+            Picker(label, selection: $selection) { options }.labelsHidden().fixedSize()
+                #if os(iOS)
+                // The menu has room of its own beside its text.
+                .padding(.trailing, -12)
+                #endif
+        }.font(.system(size: Theme.text)).row()
+    }
+}
+
 /// A row that leads somewhere.
 struct LinkRow: View {
     let title: String

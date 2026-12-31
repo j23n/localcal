@@ -139,9 +139,9 @@ struct SettingsPage: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle("New events")
             Card {
-                Picker("Length", selection: $preferences.length) { ForEach(Set([15, 30, 45, 60, 90, 120, preferences.length]).sorted(), id: \.self) { Text(Phrases.length($0 * 60)).tag($0) } }.row()
-                Picker("Alert", selection: $preferences.alert) { alertRows(isAllDay: false, with: preferences.alert) }.row()
-                Picker("Alert for whole days", selection: $preferences.allDayAlert) { alertRows(isAllDay: true, with: preferences.allDayAlert) }.row()
+                PickerRow("Length", selection: $preferences.length) { ForEach(Set([15, 30, 45, 60, 90, 120, preferences.length]).sorted(), id: \.self) { Text(Phrases.length($0 * 60)).tag($0) } }
+                PickerRow("Alert", selection: $preferences.alert) { alertRows(isAllDay: false, with: preferences.alert) }
+                PickerRow("Alert for whole days", selection: $preferences.allDayAlert) { alertRows(isAllDay: true, with: preferences.allDayAlert) }
                 #if os(iOS)
                 Toggle(isOn: Bindable(model).showsOnLockScreen) { TwoLines(title: "Next event on the lock screen", detail: "From 30 minutes before it starts") }.row()
                 #endif

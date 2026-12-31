@@ -149,11 +149,11 @@ struct Editor: View {
 
     @ViewBuilder private func ends(_ rule: Rule, _ start: Day) -> some View {
         let kind = switch rule.end { case .never: 0; case .on, .at: 1; case .after: 2 }
-        Picker("Ends repeating", selection: Binding { kind } set: { kind in
+        PickerRow("Ends repeating", selection: Binding { kind } set: { kind in
             var new = rule
             new.end = kind == 0 ? .never : kind == 1 ? .on(start.adding(months: 3)) : .after(10)
             draft.set(rule: new)
-        }) { Text("Never").tag(0); Text("On a day").tag(1); Text("After some times").tag(2) }.row()
+        }) { Text("Never").tag(0); Text("On a day").tag(1); Text("After some times").tag(2) }
         if kind == 1 {
             let last = switch rule.end { case let .on(day): day; case let .at(date): Day(date, in: draft.pickerZone); default: start }
             DatePicker("Last day", selection: Binding { LocalTime(day: last, hour: 12).date(in: draft.pickerZone) } set: { var new = rule; new.end = .on(max(start, Day($0, in: draft.pickerZone))); draft.set(rule: new) }, displayedComponents: .date).row()
