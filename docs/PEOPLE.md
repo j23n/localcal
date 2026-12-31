@@ -6,7 +6,7 @@ Localcal works without the People app. With it, guests can show what the person 
 
 1. Join an App Group and a Keychain access group that Localcal is also in. Both apps have to belong to the same team.
 2. Write `Shared/people-1.sealed` in the App Group whenever its people change, and delete it when the person turns sharing off. Off is where it starts.
-3. Open `people://person?id=<ID>`.
+3. Open `com.j23n.people://person?id=<ID>`. iOS has a hidden app of its own for `people:`, so that one never reaches People.
 4. Stop counting Localcal's events as unknown once it can read them. This can wait.
 
 The settings `LOCALCAL_PEOPLE_GROUP` and `LOCALCAL_PEOPLE_KEYCHAIN` in `App/Config/Shared.xcconfig` then name the two groups, and the app's entitlements list them.
