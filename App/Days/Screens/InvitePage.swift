@@ -40,7 +40,7 @@ struct InvitePage: View {
                         Label(OutgoingMail.fileName(Phrases.title(content)), systemImage: "paperclip").foregroundStyle(Theme.muted)
                     }.font(.system(size: Theme.text)).foregroundStyle(Theme.ink).padding(.horizontal, 16).padding(.vertical, 8)
                 }
-                Footnote("Your mail app opens with this filled in. Nothing goes out until you send it. Answers come to your mailbox: open the file in one with Localcal, and the guest’s answer shows in the event.")
+                Footnote("Your mail app opens with this filled in. Nothing goes out until you send it. Answers come to your mailbox: open the file in one with Days, and the guest’s answer shows in the event.")
             }
             if reachable.count < content.guests.count, let shared {
                 ShareLink(item: shared) { Label("Share the invite another way", systemImage: "square.and.arrow.up") }.buttonStyle(.pill(.plain, fills: true)).padding(.top, 14)

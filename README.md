@@ -1,14 +1,14 @@
-# Localcal
+# Days
 
 A local-first calendar for iPhone, iPad and Mac that knows who you're seeing. Events stay on your devices and sync between them end-to-end encrypted.
 
-> **Unfinished.** Don't keep your only calendar in it yet. The name and the bundle ID can still change, and changing the bundle ID later would leave synced data behind.
+> **Unfinished.** Don't keep your only calendar in it yet.
 
 - **Day** shows what is on, in the colors of the people you see, with birthdays and a line for the time it is now. A week above it leads to the days around it.
 - **Month** shows who is on which day. The Mac and a wide iPad show it beside the day.
 - **New events** are a line of text: "Dinner with Hanna Thursday 7pm". Everything the app understood is below it and can be changed: start and end, repeats, guests, place, alerts.
 - **People** come from your contacts, if you allow it. If you type a name that fits several people, the app asks which one you mean. With the [People](https://github.com/j23n/people) app it can also show what you wrote about someone and who is due, once you turn that on in People's settings ([docs/PEOPLE.md](docs/PEOPLE.md)). Without either, guests are names.
-- **Other calendars** on the device, such as one from work, show beside your own events. They stay where they are, and nothing is copied out of them or into them. You can add your own notes to their events, which only Localcal keeps.
+- **Other calendars** on the device, such as one from work, show beside your own events. They stay where they are, and nothing is copied out of them or into them. You can add your own notes to their events, which only Days keeps.
 - **Invitations** are emails with a calendar file. The app writes them and you send them from your mail app. Open the file in an answer to see who is coming, and the file in an invitation to answer it.
 - **Files** (`.ics`) can be imported, and all of your events exported. The app shows what a file would change before it does.
 - **Widgets** show today and what comes next, also on the lock screen. A control in Control Center starts a new event. The iPhone can count down to the next event on the lock screen, if you turn that on.
@@ -25,7 +25,7 @@ You need Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 ```sh
 git pull
 xcodegen
-open Localcal.xcodeproj
+open Days.xcodeproj
 ```
 
 Then build in Xcode. Without a team, the app has no iCloud and its widgets stay empty. Sync then goes through a folder or Nextcloud.

@@ -70,7 +70,7 @@ public actor CalendarLibrary {
     ///   - app: the ``SyncApp``'s ID, which never changes.
     ///   - folder: SyncKit's own copy, encrypted. Only this app opens it.
     public init(app: String, folder: URL, place: SyncPlace, secrets: any SecretStore, deviceName: String, deviceKind: String, clock: @escaping @Sendable () -> Date = { Date() }) throws {
-        engine = try SyncEngine(app: .localcal(id: app), folder: folder, store: place.objects, secrets: secrets, deviceName: deviceName, deviceKind: deviceKind)
+        engine = try SyncEngine(app: .days(id: app), folder: folder, store: place.objects, secrets: secrets, deviceName: deviceName, deviceKind: deviceKind)
         (self.place, self.clock) = (place, clock)
     }
 
@@ -272,7 +272,7 @@ public actor CalendarLibrary {
     /// The event of the library that a file means.
     public func event(withUID uid: String) -> Event? {
         // One that this app exported or sent.
-        if uid.hasSuffix("@localcal"), let own = events["event:" + uid.dropLast(9)] { return own }
+        if uid.hasSuffix("@days"), let own = events["event:" + uid.dropLast("@days".count)] { return own }
         return events[Self.id(ofUID: uid).description]
     }
 
@@ -357,7 +357,7 @@ public actor CalendarLibrary {
     }
 
     /// Everything as one iCalendar file.
-    public func export() -> Data { CalendarFile.export(events.values.filter { $0.joined == nil }.sorted { ($0.content.when.day, $0.id) < ($1.content.when.day, $1.id) }, name: "Localcal", now: clock()) }
+    public func export() -> Data { CalendarFile.export(events.values.filter { $0.joined == nil }.sorted { ($0.content.when.day, $0.id) < ($1.content.when.day, $1.id) }, name: "Days", now: clock()) }
 
     func title(of id: SyncKit.EntityID) async -> String? {
         if let event = events[id.description] { return event.content.title.filled ?? "An event" }

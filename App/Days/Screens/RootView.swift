@@ -23,7 +23,7 @@ struct RootView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .background(Theme.page)
             .overlay(alignment: .bottom) { UndoBar().padding(.bottom, width >= 760 ? 20 : 76) }
-            .sheet(item: $model.sheet) { sheet in page(sheet).environment(model) }
+            .sheet(item: $model.sheet, onDismiss: model.showWaiting) { sheet in page(sheet).environment(model) }
             .fileImporter(isPresented: $model.isImporting, allowedContentTypes: [.calendarFile]) { result in
                 switch result { case let .success(url): model.read(url); case let .failure(error): model.fail(error) }
             }

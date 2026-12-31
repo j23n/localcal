@@ -6,7 +6,7 @@ import SyncKitUI
 import UserNotifications
 
 @main
-struct LocalcalApp: App {
+struct DaysApp: App {
     @State private var launch = Launch.shared
     #if os(iOS)
     @UIApplicationDelegateAdaptor private var delegate: AppDelegate
@@ -18,7 +18,7 @@ struct LocalcalApp: App {
         #if os(iOS)
         WindowGroup { LaunchView(launch: launch) }
         #else
-        Window("Localcal", id: "main") { LaunchView(launch: launch).frame(minWidth: 820, minHeight: 560) }
+        Window("Days", id: "main") { LaunchView(launch: launch).frame(minWidth: 820, minHeight: 560) }
             .defaultSize(width: 1100, height: 800)
             .commands {
                 CommandGroup(replacing: .newItem) {
@@ -69,10 +69,10 @@ struct LaunchView: View {
 
     @ViewBuilder private var page: some View {
         if let model = launch.model { open(model) } else if let problem = launch.problem as? SyncError {
-            SyncOpeningFailureView(app: .localcal, error: problem) { launch.open() } startAgain: { launch.open(startsAgain: true) }
+            SyncOpeningFailureView(app: .days, error: problem) { launch.open() } startAgain: { launch.open(startsAgain: true) }
         } else {
             ContentUnavailableView {
-                Label("Couldn’t open Localcal", systemImage: "lock.trianglebadge.exclamationmark")
+                Label("Couldn’t open Days", systemImage: "lock.trianglebadge.exclamationmark")
             } description: { Text("The key on this device is missing or locked. \(launch.problem?.localizedDescription ?? "")") } actions: { Button("Try Again") { launch.open() } }
         }
     }

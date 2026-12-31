@@ -1,10 +1,10 @@
-# Localcal: every command a contributor and an agent run (j23n/apple-ci, README.md).
+# Days: every command a contributor and an agent run (j23n/apple-ci, README.md).
 
 SHELL := /bin/bash
 
 PROJECT_SPEC := project.yml
-XCODEPROJ := Localcal.xcodeproj
-SCHEME := Localcal
+XCODEPROJ := Days.xcodeproj
+SCHEME := Days
 PLATFORMS := ios mac
 SWIFT_PACKAGES := .
 # The project holds a copy of Package.resolved and lists every file, so it's
@@ -40,7 +40,7 @@ ci-macos: test build
 
 # Into pictures/, from a simulator of its own.
 pictures: build-ios
-	Scripts/pictures.sh '$(DERIVED_DATA)/Build/Products/$(CONFIG)-iphonesimulator/Localcal.app' pictures
+	Scripts/pictures.sh '$(DERIVED_DATA)/Build/Products/$(CONFIG)-iphonesimulator/Days.app' pictures
 
 clean:
 	rm -rf $(XCODEPROJ) .build/DerivedData pictures

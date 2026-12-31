@@ -16,7 +16,7 @@ public enum SyncPlace: Sendable {
 
     /// The app's own folder in the one that the person picks. Every device looks
     /// for this name, so it never changes.
-    static let folderName = "Localcal Sync"
+    static let folderName = "Days Sync"
 
     #if canImport(Darwin)
     /// - Parameters:
@@ -24,7 +24,7 @@ public enum SyncPlace: Sendable {
     ///   - defaults: keeps which place it is.
     public static func make(cloud: CloudKitObjectStore?, folder: URL, secrets: any SecretStore, deviceName: String, defaults: UserDefaults) -> SyncPlace {
         // Google and Microsoft give each app an ID. Without it, a service isn't offered.
-        let services = SyncServices(googleClientID: nil, microsoftClientID: nil, microsoftRedirect: nil, folder: folder, secrets: secrets, deviceName: "Localcal (\(deviceName))")
+        let services = SyncServices(googleClientID: nil, microsoftClientID: nil, microsoftRedirect: nil, folder: folder, secrets: secrets, deviceName: "Days (\(deviceName))")
         return .chosen(SyncPlaceStore(cloud: cloud, folderName: folderName, reach: PickedFolderReach(), services: services, defaults: defaults), cloud: cloud)
     }
     #endif
@@ -50,12 +50,12 @@ struct LibraryService: SyncService {
 }
 
 extension SyncAppInfo {
-    public static let localcal = SyncAppInfo(name: "Localcal", tagline: "Your calendar, and the people in it, on your own devices", content: "events", isPlural: true)
+    public static let days = SyncAppInfo(name: "Days", tagline: "Your calendar, and the people in it, on your own devices", content: "events", isPlural: true)
 }
 
 extension SyncModel {
     /// Runs sync, and has what the shared screens show.
     public convenience init(_ library: CalendarLibrary, defaults: UserDefaults, clock: @escaping @Sendable () -> Date = { Date() }) {
-        self.init(app: .localcal, service: LibraryService(library: library), defaults: defaults, clock: clock)
+        self.init(app: .days, service: LibraryService(library: library), defaults: defaults, clock: clock)
     }
 }

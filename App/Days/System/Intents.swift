@@ -2,7 +2,7 @@ import AppIntents
 import CalendarCore
 import Foundation
 
-/// "Add an event to Localcal"
+/// "Add an event to Days"
 struct AddEventIntent: AppIntent {
     static let title: LocalizedStringResource = "Add Event"
     static let description = IntentDescription("Adds an event from a line such as “Dinner with Hanna Thursday 7pm”.")
@@ -23,7 +23,7 @@ struct AddEventIntent: AppIntent {
     }
 }
 
-/// "What's next in Localcal?"
+/// "What's next in Days?"
 struct NextEventIntent: AppIntent {
     static let title: LocalizedStringResource = "Next Event"
     static let description = IntentDescription("Says what is next in your calendar.")
@@ -63,7 +63,7 @@ enum IntentProblem: Error, CustomLocalizedStringResourceConvertible {
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .notOpen: "Localcal can’t open your calendar right now. Open the app and try again."
+        case .notOpen: "Days can’t open your calendar right now. Open the app and try again."
         case .nothingToAdd: "Say what the event is, such as “Dinner with Hanna Thursday 7pm”."
         }
     }
@@ -78,7 +78,7 @@ enum IntentProblem: Error, CustomLocalizedStringResourceConvertible {
     }
 }
 
-struct LocalcalShortcuts: AppShortcutsProvider {
+struct DaysShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: AddEventIntent(), phrases: ["Add an event to \(.applicationName)", "New event in \(.applicationName)"], shortTitle: "Add Event", systemImageName: "calendar.badge.plus")
         AppShortcut(intent: NextEventIntent(), phrases: ["What’s next in \(.applicationName)", "Next event in \(.applicationName)"], shortTitle: "Next Event", systemImageName: "calendar")

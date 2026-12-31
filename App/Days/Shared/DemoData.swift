@@ -32,7 +32,7 @@ enum DemoData {
     static func model() throws -> AppModel {
         let folder = URL.temporaryDirectory.appending(path: "demo-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let library = try CalendarLibrary(app: "com.j23n.localcal.demo", folder: folder.appending(path: "sync"), place: .other(FolderObjectStore(folder: folder.appending(path: "store"))), secrets: DemoSecrets(),
+        let library = try CalendarLibrary(app: "com.j23n.days.demo", folder: folder.appending(path: "sync"), place: .other(FolderObjectStore(folder: folder.appending(path: "store"))), secrets: DemoSecrets(),
                                           deviceName: AppModel.device, deviceKind: AppModel.device.lowercased(), clock: { now })
         let suite = "demo", defaults = UserDefaults(suiteName: suite) ?? .standard
         defaults.removePersistentDomain(forName: suite)
