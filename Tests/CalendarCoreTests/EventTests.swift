@@ -126,6 +126,12 @@ struct EventTests {
         #expect(places[4].end == 1440)
     }
 
+    @Test func aWholeDayDoesNotGoBeforeEarlierDays() {
+        func event(_ id: String, _ when: String) -> Event { Event(id: "event:" + id, own: [Field.when: when])! }
+        let agenda = Agenda([event("whole", "2027-03-04/P1D"), event("late", "2027-03-04T09:00/PT1H/Europe/Berlin"), event("early", "2027-03-02T09:00/PT1H/Europe/Berlin")])
+        #expect(agenda.occurrences(in: day("2027-03-01")...day("2027-03-07"), zone: berlin).compactMap(\.event) == ["event:early", "event:whole", "event:late"])
+    }
+
     @Test func aYearlyBirthdayFromLongAgoIsFast() {
         let event = series("FREQ=DAILY", "1990-01-01T08:00/PT1H/Europe/Berlin")
         #expect(days(event, "2027-03-01", "2027-03-03").count == 3)

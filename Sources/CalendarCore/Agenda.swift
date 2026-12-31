@@ -43,6 +43,11 @@ public struct Occurrence: Identifiable, Hashable, Sendable {
     public static func isBefore(_ a: Occurrence, _ b: Occurrence) -> Bool {
         (a.isAllDay ? 0 : 1, a.interval.start, a.interval.end, a.content.title, a.id) < (b.isAllDay ? 0 : 1, b.interval.start, b.interval.end, b.content.title, b.id)
     }
+
+    /// The order over several days: each day's events together.
+    public static func isEarlier(_ a: Occurrence, _ b: Occurrence) -> Bool {
+        a.days.lowerBound == b.days.lowerBound ? isBefore(a, b) : a.days.lowerBound < b.days.lowerBound
+    }
 }
 
 /// Everything in the library, ready to be asked what is on when.
@@ -75,7 +80,7 @@ public struct Agenda: Sendable {
             result.append(occurrence)
         }
         for event in series where !hidden.contains(event.content.calendar) { result += Self.occurrences(of: event, in: range, zone: zone) }
-        return result.sorted(by: Occurrence.isBefore)
+        return result.sorted(by: Occurrence.isEarlier)
     }
 
     public static func occurrences(of event: Event, in range: ClosedRange<Day>, zone: TimeZone) -> [Occurrence] {

@@ -233,10 +233,10 @@ final class AppModel {
     // MARK: Reading
 
     /// What is on, from the library and from the calendars on this device.
-    func occurrences(on day: Day) -> [Occurrence] { month(of: day).filter { $0.days.contains(day) } }
+    func occurrences(on day: Day) -> [Occurrence] { month(of: day).filter { $0.days.contains(day) }.sorted(by: Occurrence.isBefore) }
 
     func occurrences(in range: ClosedRange<Day>) -> [Occurrence] {
-        (state.agenda.occurrences(in: range, zone: zone, hiding: hidden) + device.occurrences(in: range, zone: zone)).sorted(by: Occurrence.isBefore)
+        (state.agenda.occurrences(in: range, zone: zone, hiding: hidden) + device.occurrences(in: range, zone: zone)).sorted(by: Occurrence.isEarlier)
     }
 
     /// A whole month at once, because a day and its neighbors are asked for often.
