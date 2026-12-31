@@ -55,9 +55,11 @@ final class AppModel {
     var day: Day { didSet { saved = nil } }
     /// The event that was just saved, for the day to show.
     private(set) var saved: Occurrence.ID?
-    var sheet: Sheet? { didSet { if sheet == nil, waiting != nil { showWaiting() } } }
+    var sheet: Sheet?
     /// What came from outside while the person was writing. It shows once they're done.
     private var waiting: Sheet?
+    /// The invite of the event that was just saved comes before it.
+    private var isInviting = false
     var isImporting = false
     var undo: Undo?
     /// Set when something fails, and shown as an alert.
@@ -311,14 +313,11 @@ final class AppModel {
 
     private func show(_ new: Sheet) { if isWriting { waiting = new } else { sheet = new } }
 
-    private func showWaiting() {
-        Task {
-            // The one before closes first, and may lead to an invite.
-            try? await Task.sleep(for: .seconds(1))
-            guard sheet == nil, let next = waiting else { return }
-            waiting = nil
-            sheet = next
-        }
+    /// Once the sheet before has closed. One that is set earlier gets lost.
+    func showWaiting() {
+        guard !isInviting, sheet == nil, let next = waiting else { return }
+        waiting = nil
+        sheet = next
     }
 
     func open(_ url: URL) {
@@ -384,9 +383,11 @@ final class AppModel {
         if !draft.content.when.days(in: zone).contains(day) { day = draft.content.when.days(in: zone).lowerBound }
         saved = occurrences(on: day).first { $0.event == changes.event }?.id
         // The sheet of the editor closes first.
+        isInviting = draft.invites
         sheet = nil
         guard draft.invites else { return }
         try? await Task.sleep(for: .milliseconds(600))
+        isInviting = false
         sheet = .invite(event: changes.event, day: changes.day)
     }
 
