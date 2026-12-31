@@ -132,7 +132,11 @@ struct SettingsPage: View {
                 case (_, .denied): systemSettings("Contacts are turned off", "Allow them in the system’s settings", pane: "Privacy_Contacts")
                 }
                 if model.people.source == .people || model.sharesWithPeople {
-                    Toggle(isOn: Bindable(model).sharesWithPeople) { TwoLines(title: "Share your events with People", detail: "Titles, places, times and guests, but not your notes") }.row().tint(Theme.accent)
+                    HStack(spacing: 12) {
+                        TwoLines(title: "Share your events with People", detail: "Titles, places, times and guests, but not your notes")
+                        Spacer(minLength: 0)
+                        Toggle("Share your events with People", isOn: Bindable(model).sharesWithPeople).labelsHidden().tint(Theme.accent)
+                    }.row()
                 }
             }
             if model.people.source != .people, SharePlace.people != nil { Footnote("If you use the People app, you can share your people with Days in its settings.") }
