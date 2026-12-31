@@ -66,7 +66,8 @@ struct Editor: View {
     @ViewBuilder private var title: some View {
         if draft.isNew {
             VStack(alignment: .leading, spacing: 6) {
-                TextField("What, who and when", text: $line, axis: .vertical).textFieldStyle(.plain).font(.system(size: 20, weight: .bold)).foregroundStyle(Theme.ink).focused($isTyping)
+                // Correcting a name can replace the word before it too, and then the guest is gone.
+                TextField("What, who and when", text: $line, axis: .vertical).autocorrectionDisabled().textFieldStyle(.plain).font(.system(size: 20, weight: .bold)).foregroundStyle(Theme.ink).focused($isTyping)
                     .onChange(of: line) { _, text in
                         // Return saves it. The text itself has no lines.
                         if text.contains("\n") { line = text.replacing("\n", with: " "); isTyping = false }
