@@ -7,9 +7,12 @@ Days works without the People app. With it, guests can show what the person wrot
 1. It is in an App Group and a Keychain access group that Days is also in. Both apps have to belong to the same team.
 2. It writes `Shared/people-1.sealed` in the App Group whenever its people change, and deletes it when the person turns sharing off. Off is where it starts. Notes have a switch of their own.
 3. It opens `com.j23n.people://person?id=<ID>`. iOS has a hidden app of its own for `people:`.
-4. Still to come: it stops counting events from Days as unknown.
 
 `DAYS_PEOPLE_GROUP` and `DAYS_PEOPLE_KEYCHAIN` in `App/Config/Shared.xcconfig` name the two groups, and the app's entitlements list them.
+
+## What People doesn't know yet
+
+People reads Apple's calendar, and events from Days aren't in it. So People doesn't show them, doesn't ask for a note after them, and can say that someone is due whom you have just seen. Days itself suggests nobody who is in an event of the next 60 days. To change this, Days would have to share its events with People.
 
 ## The file
 
