@@ -24,8 +24,17 @@ JSON, sealed with AES-GCM. The 256-bit key is a generic password in the Keychain
 | `birthday` | `month`, `day` and, if known, `year` |
 | `circle`, `lastContact`, `dueSince` | For who it's time to see, as of the last time People was open |
 | `note` | The latest note, as plain text, if the person shares notes |
+| `photo` | The name of the file with their photo. Left out for someone without one |
 
 Days only reads it and keeps it in memory. An event stores a guest's name, email and ID, so it stays readable without People. A guest who is linked to someone shows under the name that People has now. The stored name stays as it was.
+
+### Photos
+
+A photo is in `Shared/photos/<name>`, where the name is 32 lowercase hex digits and `.sealed`. Days ignores a `photo` that doesn't look like that. It's a square JPEG in sRGB of at most 128 by 128 pixels, without a place or a date. It's sealed with the same key as `people-1.sealed`, with its own name in the seal.
+
+Another photo has another name, and the file under a name never changes. People writes new photos first, then `people-1.sealed`, and then deletes those that nobody has any more. Photos have no switch of their own. When the person turns sharing off, they are deleted too.
+
+Days reads a photo when it has to show it and keeps it in memory. Until then, or when it can't be read, it shows the initials.
 
 ## The events: `events-1.sealed`
 

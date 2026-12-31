@@ -9,8 +9,12 @@ public struct PeopleSnapshot: Codable, Sendable, Equatable {
     public static let fileName = "people-1.sealed"
 
     /// Where a person's ``KnownPerson/photo`` is, next to the snapshot. `nil`
-    /// for a name that would lead somewhere else.
-    public static func photoPath(_ name: String) -> String? { name.isEmpty || name.hasPrefix(".") || name.contains("/") ? nil : "photos/" + name }
+    /// for a name that People doesn't give, because it could lead anywhere.
+    public static func photoPath(_ name: String) -> String? {
+        let digits = name.utf8.prefix(32)
+        guard name.hasSuffix(".sealed"), name.utf8.count == 39, digits.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else { return nil }
+        return "photos/" + name
+    }
 
     public var version: Int
     public var madeAt: Date
