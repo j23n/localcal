@@ -77,6 +77,15 @@ extension View {
         foregroundStyle(hue.ink).frame(maxWidth: .infinity, alignment: .leading).padding(padding).background(hue.tint, in: .rect(cornerRadius: Theme.radius))
     }
 
+    /// The title in the bar. A large one would lie on top of the content.
+    func inlineTitle() -> some View {
+        #if os(iOS)
+        navigationBarTitleDisplayMode(.inline)
+        #else
+        self
+        #endif
+    }
+
     /// The room around a row in a card.
     func row() -> some View { padding(.horizontal, 16).padding(.vertical, 6).frame(minHeight: Theme.touch) }
 }
@@ -166,11 +175,13 @@ struct SheetPage<Content: View, Bottom: View>: View {
                 VStack(alignment: .leading, spacing: 0) { content }.frame(maxWidth: 640).padding(.horizontal, Theme.margin).padding(.bottom, 24).frame(maxWidth: .infinity)
             }
             .background(Theme.page)
-            .safeAreaInset(edge: .bottom) { bottom.frame(maxWidth: 640).padding(.horizontal, Theme.margin).padding(.vertical, 10).frame(maxWidth: .infinity) }
-            .navigationTitle(title)
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                // Without a button there is no bar. A frame around nothing would fill the page.
+                Group(subviews: bottom) { parts in
+                    if !parts.isEmpty { VStack(spacing: 8) { parts }.frame(maxWidth: 640).padding(.horizontal, Theme.margin).padding(.vertical, 10).frame(maxWidth: .infinity).background(Theme.page) }
+                }
+            }
+            .navigationTitle(title).inlineTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(close) { dismiss() } }
                 if let action { ToolbarItem(placement: .primaryAction) { Button(action.name, action: action.run) } }

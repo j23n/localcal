@@ -30,20 +30,9 @@ struct SettingsPage: View {
                     Footnote("Localcal \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")")
                 }.frame(maxWidth: 640).padding(.horizontal, Theme.margin).padding(.bottom, 24).frame(maxWidth: .infinity)
             }
-            .background(Theme.page).navigationTitle("Settings")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
+            .background(Theme.page).navigationTitle("Settings").inlineTitle()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-            .navigationDestination(for: Place.self) { place in
-                switch place {
-                case .sync: SyncView(model: model.syncModel) { questions }.scrollContentBackground(.hidden).background(Theme.page).navigationTitle("Sync")
-                case let .calendar(id): CalendarPage(info: model.state.calendar(id), isNew: false)
-                case .newCalendar: CalendarPage(info: CalendarInfo(name: "", color: model.state.calendars.count % Hue.people.count, order: Double(model.state.calendars.count)), isNew: true)
-                case .acknowledgments: AcknowledgmentsPage { path.append(.license($0)) }
-                case let .license(package): LicensePage(package: package)
-                }
-            }
+            .navigationDestination(for: Place.self) { page($0).inlineTitle() }
         }
         .tint(Theme.accent).fontDesign(.rounded)
         #if os(macOS)
@@ -58,6 +47,16 @@ struct SettingsPage: View {
         }
         // Text is saved when the person is done with it.
         .onDisappear { save() }
+    }
+
+    @ViewBuilder private func page(_ place: Place) -> some View {
+        switch place {
+        case .sync: SyncView(model: model.syncModel) { questions }.scrollContentBackground(.hidden).background(Theme.page).navigationTitle("Sync")
+        case let .calendar(id): CalendarPage(info: model.state.calendar(id), isNew: false)
+        case .newCalendar: CalendarPage(info: CalendarInfo(name: "", color: model.state.calendars.count % Hue.people.count, order: Double(model.state.calendars.count)), isNew: true)
+        case .acknowledgments: AcknowledgmentsPage { path.append(.license($0)) }
+        case let .license(package): LicensePage(package: package)
+        }
     }
 
     private func save() {
