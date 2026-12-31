@@ -15,11 +15,13 @@
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>$(LOCALCAL_APP_GROUP)</string>
+		<string>$(LOCALCAL_PEOPLE_GROUP)</string>
 	</array>
 	<key>keychain-access-groups</key>
 	<array>
 		<string>$(AppIdentifierPrefix)$(LOCALCAL_BUNDLE_ID)</string>
 		<string>$(LOCALCAL_KEYCHAIN)</string>
+		<string>$(LOCALCAL_PEOPLE_KEYCHAIN)</string>
 	</array>
 </dict>
 </plist>

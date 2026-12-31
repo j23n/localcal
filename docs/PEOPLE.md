@@ -1,15 +1,15 @@
-# What People would share
+# What People shares
 
-Localcal works without the People app. With it, guests can show what the person wrote about them and who is due. Localcal can already read this, but **People doesn't write it yet**, so today the people come from Contacts.
+Localcal works without the People app. With it, guests can show what the person wrote about them and who is due. The person turns that on in People's settings, under Localcal; until then the people come from Contacts.
 
-## What People has to do
+## What People does
 
-1. Join an App Group and a Keychain access group that Localcal is also in. Both apps have to belong to the same team.
-2. Write `Shared/people-1.sealed` in the App Group whenever its people change, and delete it when the person turns sharing off. Off is where it starts.
-3. Open `com.j23n.people://person?id=<ID>`. iOS has a hidden app of its own for `people:`, so that one never reaches People.
-4. Stop counting Localcal's events as unknown once it can read them. This can wait.
+1. It joins an App Group and a Keychain access group that Localcal is also in. Both apps have to belong to the same team.
+2. It writes `Shared/people-1.sealed` in the App Group whenever its people change, and deletes it when the person turns sharing off. Off is where it starts. The latest note about each person goes in only when the person also turns that on.
+3. It opens `com.j23n.people://person?id=<ID>`. iOS has a hidden app of its own for `people:`, so that one never reaches People.
+4. Still to come: stop counting Localcal's events as unknown once it can read them.
 
-The settings `LOCALCAL_PEOPLE_GROUP` and `LOCALCAL_PEOPLE_KEYCHAIN` in `App/Config/Shared.xcconfig` then name the two groups, and the app's entitlements list them.
+The settings `LOCALCAL_PEOPLE_GROUP` and `LOCALCAL_PEOPLE_KEYCHAIN` in `App/Config/Shared.xcconfig` name the two groups, and the app's entitlements list them.
 
 ## The file
 
