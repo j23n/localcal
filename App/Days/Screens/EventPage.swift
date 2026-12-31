@@ -249,19 +249,24 @@ private struct GuestInfo: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        let person = model.directory.person(for: guest), candidates = model.directory.candidates(for: guest), hue = Hue.number(guest.color)
-        VStack(alignment: .leading, spacing: 8) {
+        let person = model.directory.person(for: guest)
+        if let person, person.id.hasPrefix("person:"), let url = Self.link(person.id) {
+            Button { openURL(url) } label: { row(person, opens: true).contentShape(.rect) }.buttonStyle(.plain).accessibilityHint("Opens People")
+        } else { row(person, opens: false) }
+    }
+
+    private func row(_ person: KnownPerson?, opens: Bool) -> some View {
+        let candidates = model.directory.candidates(for: guest), hue = Hue.number(guest.color)
+        return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
                 if candidates.isEmpty || event == nil { Avatar(guest) } else { Avatar(initials: "?", hue: .plum) }
                 TwoLines(title: guest.name, detail: detail(person, candidates))
                 Spacer(minLength: 0)
                 if let answer = guest.answer { Text(answer.said).font(.system(size: Theme.small, weight: .semibold)).foregroundStyle(answer == .no ? Theme.danger : Hue.green.ink) } else if guest.asked != nil { Text("Invited").font(.system(size: Theme.small)).foregroundStyle(Theme.muted) }
                 if event != nil, !candidates.isEmpty { Button("Which \(guest.firstName)?", action: choose).buttonStyle(.pill(.quiet)) }
+                if opens { Chevron() }
             }
             if let note = person?.note?.filled { Text(note).font(.system(size: Theme.small)).foregroundStyle(hue.ink).frame(maxWidth: .infinity, alignment: .leading).padding(12).background(hue.tint, in: .rect(cornerRadius: Theme.innerRadius)) }
-            if let person, person.id.hasPrefix("person:"), let url = Self.link(person.id) {
-                Button("Open in People", systemImage: "person.crop.circle") { openURL(url) }.buttonStyle(.pill(.quiet))
-            }
         }.padding(.horizontal, 16).padding(.vertical, 8)
     }
 
