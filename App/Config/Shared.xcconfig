@@ -28,10 +28,14 @@ DAYS_KEYCHAIN_signed = $(DEVELOPMENT_TEAM).$(DAYS_BUNDLE_ID).shared
 DAYS_KEYCHAIN_unsigned =
 DAYS_KEYCHAIN = $(DAYS_KEYCHAIN_$(SIGNING))
 
-// What People shares with this app (docs/PEOPLE.md). Empty until People does,
-// and then also in the entitlements.
-DAYS_PEOPLE_GROUP =
-DAYS_PEOPLE_KEYCHAIN =
+// What People shares with this app (docs/PEOPLE.md), under People's own bundle
+// ID. Both apps have to belong to the same team.
+DAYS_PEOPLE_GROUP_signed = group.com.j23n.people
+DAYS_PEOPLE_GROUP_unsigned =
+DAYS_PEOPLE_GROUP = $(DAYS_PEOPLE_GROUP_$(SIGNING))
+DAYS_PEOPLE_KEYCHAIN_signed = $(DEVELOPMENT_TEAM).com.j23n.people.shared
+DAYS_PEOPLE_KEYCHAIN_unsigned =
+DAYS_PEOPLE_KEYCHAIN = $(DAYS_PEOPLE_KEYCHAIN_$(SIGNING))
 
 MAC_IDENTITY_signed = Apple Development
 MAC_IDENTITY_unsigned = -

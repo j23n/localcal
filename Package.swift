@@ -42,7 +42,7 @@ let package = Package(
             linkerSettings: automergeLinker
         ),
         .testTarget(name: "CalendarCoreTests", dependencies: ["CalendarCore"], resources: [.copy("Fixtures")]),
-        .testTarget(name: "CalendarShareTests", dependencies: ["CalendarShare", "CalendarCore"]),
+        .testTarget(name: "CalendarShareTests", dependencies: ["CalendarShare", "CalendarCore", .product(name: "Crypto", package: "swift-crypto")]),
         .testTarget(name: "CalendarLibraryTests", dependencies: ["CalendarLibrary", "CalendarCore", .product(name: "SyncKit", package: "synckit")]),
     ]
 )

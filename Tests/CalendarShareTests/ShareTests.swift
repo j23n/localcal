@@ -1,5 +1,6 @@
 import CalendarCore
 import CalendarShare
+import Crypto
 import Foundation
 import Testing
 
@@ -25,6 +26,22 @@ struct ShareTests {
         let moved = folder.appending(path: "other")
         try FileManager.default.copyItem(at: file.url, to: moved)
         #expect(throws: (any Error).self) { try SealedFile(moved, key: key).read(PeopleSnapshot.self) }
+    }
+
+    /// The text is what People's own test says that it writes. A change here needs
+    /// one there.
+    @Test func readsWhatPeopleWrites() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let json = #"{"madeAt":"2026-12-22T09:00:00Z","people":[{"birthday":{"day":14,"month":2},"circle":"Close","detail":"Choir","dueSince":"2026-12-01T09:00:00Z","emails":["elise@example.com"],"id":"person:abc","lastContact":"2026-12-01T09:00:00Z","name":"Elise","note":"Likes tea"},{"emails":[],"id":"person:def","name":"Jonas"}],"version":1}"#
+        let key = Data(repeating: 7, count: 32), url = folder.appending(path: "people-1.sealed")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let box = try #require(try AES.GCM.seal(Data(json.utf8), using: SymmetricKey(data: key), authenticating: Data("people-1.sealed".utf8)).combined)
+        try box.write(to: url)
+        let day = try Date("2026-12-01T09:00:00Z", strategy: .iso8601)
+        #expect(try PeopleSnapshot.read(SealedFile(url, key: key))?.people == [
+            KnownPerson(id: "person:abc", name: "Elise", emails: ["elise@example.com"], detail: "Choir", birthday: Birthday(month: 2, day: 14), circle: "Close", lastContact: day, dueSince: day, note: "Likes tea"),
+            KnownPerson(id: "person:def", name: "Jonas"),
+        ])
     }
 
     @Test func aWidgetKnowsWhenToChange() throws {

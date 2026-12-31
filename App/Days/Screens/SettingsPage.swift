@@ -132,6 +132,7 @@ struct SettingsPage: View {
                 case (_, .denied): systemSettings("Contacts are turned off", "Allow them in the system’s settings", pane: "Privacy_Contacts")
                 }
             }
+            if model.people.source != .people, SharePlace.people != nil { Footnote("If you use the People app, you can share your people with Days in its settings.") }
         }
     }
 

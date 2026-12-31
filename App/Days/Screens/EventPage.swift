@@ -271,11 +271,11 @@ private struct GuestInfo: View {
         return [person.circle ?? person.detail, birthday].compactMap(\.self).joined(separator: ", ").filled ?? guest.email
     }
 
-    /// People opens this once it can (docs/PEOPLE.md).
+    /// People opens this (docs/PEOPLE.md). iOS has an app of its own for `people:`.
     private static func link(_ person: String) -> URL? {
         guard SharePlace.people != nil else { return nil }
         var parts = URLComponents()
-        (parts.scheme, parts.host, parts.queryItems) = ("people", "person", [URLQueryItem(name: "id", value: person)])
+        (parts.scheme, parts.host, parts.queryItems) = ("com.j23n.people", "person", [URLQueryItem(name: "id", value: person)])
         return parts.url
     }
 }

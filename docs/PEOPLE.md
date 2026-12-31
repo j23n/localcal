@@ -1,15 +1,14 @@
-# What People would share
+# What People shares
 
-Days works without the People app. With it, guests can show what the person wrote about them and who is due. Days can already read this, but **People doesn't write it yet**, so today the people come from Contacts.
+Days works without the People app. With it, guests can show what the person wrote about them and who is due. The person turns that on in People's settings, under Days. Until then, the people come from Contacts.
 
-## What People has to do
+## What People does
 
-1. Join an App Group and a Keychain access group that Days is also in. Both apps have to belong to the same team.
-2. Write `Shared/people-1.sealed` in the App Group whenever its people change, and delete it when the person turns sharing off. Off is where it starts.
-3. Open `people://person?id=<ID>`.
-4. Stop counting events from Days as unknown once it can read them. This can wait.
+1. It is in an App Group and a Keychain access group that Days is also in. Both apps have to belong to the same team.
+2. It writes `Shared/people-1.sealed` in the App Group whenever its people change, and deletes it when the person turns sharing off. Off is where it starts. Notes have a switch of their own.
+3. It opens `com.j23n.people://person?id=<ID>`. iOS has a hidden app of its own for `people:`.
 
-The settings `DAYS_PEOPLE_GROUP` and `DAYS_PEOPLE_KEYCHAIN` in `App/Config/Shared.xcconfig` then name the two groups, and the app's entitlements list them.
+`DAYS_PEOPLE_GROUP` and `DAYS_PEOPLE_KEYCHAIN` in `App/Config/Shared.xcconfig` name the two groups, and the app's entitlements list them.
 
 ## The file
 
@@ -20,10 +19,10 @@ JSON, sealed with AES-GCM. The 256-bit key is a generic password in the Keychain
 | Field | |
 | --- | --- |
 | `id` | `person:…`, as in People |
-| `name`, `nickname`, `emails` | To find them |
-| `detail` | A few words that tell two people with one name apart |
+| `name`, `nickname`, `emails` | To find them. People has no nicknames and leaves that one out |
+| `detail` | Such as a company or a group, to tell two people with one name apart |
 | `birthday` | `month`, `day` and, if known, `year` |
-| `circle`, `lastContact`, `dueSince` | For who it's time to see |
-| `note` | The latest note, as plain text |
+| `circle`, `lastContact`, `dueSince` | For who it's time to see, as of the last time People was open |
+| `note` | The latest note, as plain text, if the person shares notes |
 
 Days only reads it, keeps it in memory, and never writes to People. An event stores a guest's name, email and ID, so it stays readable without People.
