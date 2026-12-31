@@ -269,7 +269,7 @@ struct EventBox: View {
                 if let detail { Text(detail).font(.system(size: isSmall ? 11 : Theme.small)).lineLimit(1) }
             }
             Spacer(minLength: 0)
-            if isDevice, !isSmall, !isNarrow { HStack(spacing: -8) { ForEach(guests.prefix(3)) { Avatar($0, hue: hue, size: 30).overlay { Circle().strokeBorder(hue.tint, lineWidth: 1.5) } } } }
+            if isDevice, !isSmall, !isNarrow { HStack(spacing: -8) { ForEach(guests.prefix(3)) { Avatar($0, hue: hue, size: 27).padding(1.5).background(hue.tint, in: .circle) } } }
         }
         .padding(.horizontal, 12).padding(.vertical, isSmall ? 0 : 7)
         .foregroundStyle(hue.ink)
