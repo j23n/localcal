@@ -63,8 +63,8 @@ struct HeaderButtons: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Button("Search", systemImage: "magnifyingglass") { model.sheet = .search }.keyboardShortcut("f")
-            Button("Settings", systemImage: "slider.horizontal.3") { model.sheet = .settings }
+            Button("Search", systemImage: "magnifyingglass") { model.sheet = .search }.keyboardShortcut("f").accessibilityLabel("Search")
+            Button("Settings", systemImage: "slider.horizontal.3") { model.sheet = .settings }.accessibilityLabel("Settings")
                 .overlay(alignment: .topTrailing) { if model.syncModel.badge > 0 { Circle().fill(Theme.danger).frame(width: 8, height: 8).offset(x: -8, y: 8).accessibilityLabel("Sync needs you") } }
         }.labelStyle(HeaderLabel()).buttonStyle(.plain).foregroundStyle(Theme.accent)
     }
