@@ -10,14 +10,17 @@ struct DayPage: View {
         VStack(spacing: 0) {
             header.padding(.horizontal, Theme.margin).padding(.top, 8)
             WeekStrip().padding(.horizontal, 8).padding(.top, 8)
-            above.padding(.horizontal, Theme.margin).padding(.vertical, 8)
-            DayTimeline()
+            VStack(spacing: 0) {
+                above.padding(.horizontal, Theme.margin).padding(.vertical, 8)
+                DayTimeline()
+            }
+            // Not on the week strip, which goes by weeks.
+            .simultaneousGesture(DragGesture(minimumDistance: 40).onEnded { drag in
+                guard abs(drag.translation.width) > abs(drag.translation.height) * 2, abs(drag.translation.width) > 70 else { return }
+                withAnimation(.snappy) { model.move(by: drag.translation.width < 0 ? 1 : -1) }
+            })
         }
         .frame(maxWidth: 900).frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.page)
-        .simultaneousGesture(DragGesture(minimumDistance: 40).onEnded { drag in
-            guard abs(drag.translation.width) > abs(drag.translation.height) * 2, abs(drag.translation.width) > 70 else { return }
-            withAnimation(.snappy) { model.move(by: drag.translation.width < 0 ? 1 : -1) }
-        })
     }
 
     private var header: some View {
