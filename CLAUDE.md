@@ -4,7 +4,7 @@
 
 # Days
 
-A local-first calendar for iPhone, iPad and Mac. The README says what it does, [docs/DATA.md](docs/DATA.md) how events are stored, and [docs/PEOPLE.md](docs/PEOPLE.md) what the People app would share with it.
+A local-first calendar for iPhone, iPad and Mac. The README says what it does, [docs/DATA.md](docs/DATA.md) how events are stored, and [docs/PEOPLE.md](docs/PEOPLE.md) what the People app shares with it.
 
 ## What differs from the shared rules
 
