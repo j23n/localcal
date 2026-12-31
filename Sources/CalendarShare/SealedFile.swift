@@ -14,12 +14,16 @@ public struct SealedFile: Sendable {
     private var label: Data { Data(url.lastPathComponent.utf8) }
 
     public func write(_ value: some Encodable) throws {
-        let folder = url.deletingLastPathComponent()
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = .sortedKeys
-        guard let box = try AES.GCM.seal(encoder.encode(value), using: key, authenticating: label).combined else { throw CocoaError(.fileWriteUnknown) }
+        try write(data: encoder.encode(value))
+    }
+
+    public func write(data: Data) throws {
+        let folder = url.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        guard let box = try AES.GCM.seal(data, using: key, authenticating: label).combined else { throw CocoaError(.fileWriteUnknown) }
         #if os(iOS)
         // A widget on the lock screen has to read it.
         try box.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
@@ -36,11 +40,16 @@ public struct SealedFile: Sendable {
 
     /// `nil` when there's no file.
     public func read<Value: Decodable>(_ type: Value.Type) throws -> Value? {
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        let data = try AES.GCM.open(AES.GCM.SealedBox(combined: Data(contentsOf: url)), using: key, authenticating: label)
+        guard let data = try readData() else { return nil }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return try decoder.decode(type, from: data)
+    }
+
+    /// `nil` when there's no file.
+    public func readData() throws -> Data? {
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return try AES.GCM.open(AES.GCM.SealedBox(combined: Data(contentsOf: url)), using: key, authenticating: label)
     }
 
     public func remove() throws { if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) } }

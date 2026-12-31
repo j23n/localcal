@@ -1,6 +1,7 @@
 import CalendarCore
 import CalendarShare
 import Contacts
+import ImageIO
 import SwiftUI
 
 /// Who the person knows: from the People app where it's there, and otherwise
@@ -14,9 +15,11 @@ final class PeopleModel {
     private(set) var permission = Access.notAsked
     @ObservationIgnored var onChange: (() -> Void)?
     private let demo: [KnownPerson]?
+    /// Photos that were shown already, by the names of their files.
+    @ObservationIgnored private var photos: [String: Image]
 
-    init(demo: [KnownPerson]? = nil) {
-        self.demo = demo
+    init(demo: [KnownPerson]? = nil, photos: [String: Image] = [:]) {
+        (self.demo, self.photos) = (demo, photos)
         if let demo { (people, source, permission) = (demo, .people, .allowed) } else { readAccess() }
     }
 
@@ -42,8 +45,39 @@ final class PeopleModel {
         if let shared = await Self.shared() { found = (shared, .people) } else if permission == .allowed { found = (await Self.contacts(), .contacts) } else { found = ([], .none) }
         guard found.people != people || found.source != source else { return }
         (people, source) = found
+        let names = Set(people.compactMap(\.photo))
+        photos = photos.filter { names.contains($0.key) }
         onChange?()
     }
+
+    // MARK: Photos
+
+    /// A photo that was read before.
+    func knownPhoto(_ name: String) -> Image? { photos[name] }
+
+    /// `nil` when it can't be read, and then the initials stay.
+    func photo(_ name: String) async -> Image? {
+        if let known = photos[name] { return known }
+        guard demo == nil, let photo = await Self.read(name) else { return nil }
+        photos[name] = photo
+        return photo
+    }
+
+    @concurrent private static func read(_ name: String) async -> Image? {
+        do {
+            guard let path = PeopleSnapshot.photoPath(name), let data = try SharePlace.people?.file(path)?.readData() else { return nil }
+            // No larger than the largest avatar needs, whatever is in the file.
+            guard let source = CGImageSourceCreateWithData(data as CFData, nil), let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceShouldCacheImmediately: true, kCGImageSourceThumbnailMaxPixelSize: 128,
+            ] as CFDictionary) else { return nil }
+            return Image(decorative: image, scale: 1)
+        } catch {
+            AppModel.log.error("Couldn’t read a photo that People shares: \(String(describing: type(of: error)), privacy: .public)")
+            return nil
+        }
+    }
+
+    // MARK: Reading
 
     /// What People left. `nil` without it.
     @concurrent private static func shared() async -> [KnownPerson]? {

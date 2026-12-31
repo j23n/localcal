@@ -8,6 +8,10 @@ public struct PeopleSnapshot: Codable, Sendable, Equatable {
     public static let version = 1
     public static let fileName = "people-1.sealed"
 
+    /// Where a person's ``KnownPerson/photo`` is, next to the snapshot. `nil`
+    /// for a name that would lead somewhere else.
+    public static func photoPath(_ name: String) -> String? { name.isEmpty || name.hasPrefix(".") || name.contains("/") ? nil : "photos/" + name }
+
     public var version: Int
     public var madeAt: Date
     public var people: [KnownPerson]

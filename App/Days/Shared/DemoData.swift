@@ -16,15 +16,29 @@ enum DemoData {
 
     // These IDs give everyone the color they have in the design.
     static let people: [KnownPerson] = [
-        KnownPerson(id: "person:ines-1000", name: "Ines Cardoso", emails: ["ines@example.com"], detail: "Friend from school", birthday: Birthday(month: 1, day: 3), circle: "Inner circle", note: "Starts the new job in February. Wants a second opinion on the contract."),
-        KnownPerson(id: "person:owen-10", name: "Owen Achebe", emails: ["owen@example.com"], detail: "Hiking group", circle: "Close friends", dueSince: now.addingTimeInterval(-3 * 86400), note: "The bakery has been open since September."),
+        KnownPerson(id: "person:ines-1000", name: "Ines Cardoso", emails: ["ines@example.com"], detail: "Friend from school", birthday: Birthday(month: 1, day: 3), circle: "Inner circle", note: "Starts the new job in February. Wants a second opinion on the contract.", photo: "ines"),
+        KnownPerson(id: "person:owen-10", name: "Owen Achebe", emails: ["owen@example.com"], detail: "Hiking group", circle: "Close friends", dueSince: now.addingTimeInterval(-3 * 86400), note: "The bakery has been open since September.", photo: "owen"),
         KnownPerson(id: "person:jonas-10", name: "Jonas Moreau", emails: ["jonas@example.com"], detail: "14 Garden Row", birthday: Birthday(year: 1986, month: 12, day: 23), circle: "Inner circle"),
         KnownPerson(id: "person:mara-2000", name: "Mara Lindqvist", emails: ["mara@example.com"], detail: "Sister", birthday: Birthday(year: 1990, month: 12, day: 27), circle: "Family"),
         KnownPerson(id: "person:elise-9000", name: "Elise Fournier", emails: ["elise@example.com"], detail: "Neighbor"),
-        KnownPerson(id: "person:priya", name: "Priya Raman", emails: ["priya@example.com"], detail: "Kestrel Studio"),
+        KnownPerson(id: "person:priya", name: "Priya Raman", emails: ["priya@example.com"], detail: "Kestrel Studio", photo: "priya"),
         KnownPerson(id: "person:hanna", name: "Hanna Virtanen", detail: "Hiking group, met in September"),
     ] + [("Keller", "Works with Priya"), ("Sato", "Choir"), ("Brandt", "Book club"), ("Oliveira", "Neighbor of Mara"), ("Novak", "From the old office"), ("Lind", "Climbing"), ("Marsh", "Dentist"), ("Petrov", "School friend of Ines"), ("Akande", "Met at the harbor")].map { name, detail in
         KnownPerson(id: "person:hanna-\(name.lowercased())", name: "Hanna \(name)", emails: ["\(name.lowercased())@example.com"], detail: detail)
+    }
+
+    /// Drawn, so that no real face is in a picture.
+    private static var photos: [String: Image] {
+        func face(_ wall: Color, _ skin: Color, _ hair: Color, _ shirt: Color) -> Image {
+            Image(size: CGSize(width: 128, height: 128)) { context in
+                func oval(_ x: Double, _ y: Double, _ width: Double, _ height: Double, _ color: Color) { context.fill(Path(ellipseIn: CGRect(x: x, y: y, width: width, height: height)), with: .color(color)) }
+                context.fill(Path(CGRect(x: 0, y: 0, width: 128, height: 128)), with: .color(wall))
+                oval(32, 18, 64, 72, hair)
+                oval(16, 92, 96, 80, shirt)
+                oval(40, 32, 48, 58, skin)
+            }
+        }
+        return ["ines": face(.teal, .brown, .black, .orange), "owen": face(.gray, .orange, .brown, .blue), "priya": face(.yellow, .brown, .black, .purple)]
     }
 
     private static func person(_ name: String) -> Guest { people.first { $0.name.hasPrefix(name) }?.guest ?? Guest(name: name) }
@@ -36,7 +50,7 @@ enum DemoData {
                                           deviceName: AppModel.device, deviceKind: AppModel.device.lowercased(), clock: { now })
         let suite = "demo", defaults = UserDefaults(suiteName: suite) ?? .standard
         defaults.removePersistentDomain(forName: suite)
-        return AppModel(library: library, defaults: defaults, device: DeviceCalendars(defaults: defaults, demo: others), people: PeopleModel(demo: people), isDemo: true)
+        return AppModel(library: library, defaults: defaults, device: DeviceCalendars(defaults: defaults, demo: others), people: PeopleModel(demo: people, photos: photos), isDemo: true)
     }
 
     /// What the calendars of the device have.

@@ -21,10 +21,12 @@ public struct KnownPerson: Hashable, Sendable, Identifiable, Codable {
     public var dueSince: Date?
     /// The last note about them, when the person lets People share those.
     public var note: String?
+    /// The name of the file with their photo. Another photo has another name.
+    public var photo: String?
 
-    public init(id: String, name: String, nickname: String? = nil, emails: [String] = [], detail: String? = nil, birthday: Birthday? = nil, circle: String? = nil, lastContact: Date? = nil, dueSince: Date? = nil, note: String? = nil) {
+    public init(id: String, name: String, nickname: String? = nil, emails: [String] = [], detail: String? = nil, birthday: Birthday? = nil, circle: String? = nil, lastContact: Date? = nil, dueSince: Date? = nil, note: String? = nil, photo: String? = nil) {
         (self.id, self.name, self.nickname, self.emails, self.detail, self.birthday) = (id, name, nickname, emails, detail, birthday)
-        (self.circle, self.lastContact, self.dueSince, self.note) = (circle, lastContact, dueSince, note)
+        (self.circle, self.lastContact, self.dueSince, self.note, self.photo) = (circle, lastContact, dueSince, note, photo)
     }
 
     public var guest: Guest { Guest(name: name, email: emails.first, person: id) }

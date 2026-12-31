@@ -16,20 +16,35 @@ extension Theme {
     static let touch: CGFloat = fit(44, iPad: 44, mac: 28)
 }
 
+/// Someone's photo from People, or else their initials.
 struct Avatar: View {
-    let initials: String
-    let hue: Hue
-    var size: CGFloat = Theme.fit(40, iPad: 36, mac: 30)
+    private let initials: String
+    private let hue: Hue
+    private let size: CGFloat
+    private let guest: Guest?
+    /// Whether it stands for an event, whose color then shows around a photo.
+    private let hasRing: Bool
+    @Environment(AppModel.self) private var model
+    @State private var photo: Image?
+
+    /// - Parameter hue: the event's, where this stands for the event. Otherwise it's the guest's own.
+    init(_ guest: Guest, hue: Hue? = nil, size: CGFloat = Theme.fit(40, iPad: 36, mac: 30)) {
+        (initials, self.hue, self.size, self.guest, hasRing) = (guest.initials, hue ?? .number(guest.color), size, guest, hue != nil)
+    }
+
+    init(initials: String, hue: Hue, size: CGFloat = Theme.fit(40, iPad: 36, mac: 30)) { (self.initials, self.hue, self.size, guest, hasRing) = (initials, hue, size, nil, false) }
 
     var body: some View {
-        Text(initials).font(.system(size: size * 0.36, weight: .bold)).foregroundStyle(hue.ink)
-            .frame(width: size, height: size).background(hue.mid, in: .circle).accessibilityHidden(true)
+        let name = guest.flatMap { model.directory.person(for: $0)?.photo }
+        Group {
+            if let name, let photo = model.people.knownPhoto(name) ?? photo {
+                photo.resizable().scaledToFill().frame(width: size, height: size).clipShape(.circle)
+                    .overlay { if hasRing { Circle().strokeBorder(hue.ink, lineWidth: max(1.5, size / 20)) } }
+            } else { Text(initials).font(.system(size: size * 0.36, weight: .bold)).foregroundStyle(hue.ink).frame(width: size, height: size).background(hue.mid, in: .circle) }
+        }
+        .accessibilityHidden(true)
+        .task(id: name) { photo = if let name { await model.people.photo(name) } else { nil } }
     }
-}
-
-extension Avatar {
-    /// - Parameter hue: the event's, where this stands for the event. Otherwise it's the guest's own.
-    init(_ guest: Guest, hue: Hue? = nil, size: CGFloat = Theme.fit(40, iPad: 36, mac: 30)) { self.init(initials: guest.initials, hue: hue ?? .number(guest.color), size: size) }
 }
 
 /// Rounded buttons, as in People.
