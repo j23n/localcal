@@ -1,6 +1,6 @@
-# What People shares
+# What Days and People share
 
-Days works without the People app. With it, guests can show what the person wrote about them and who is due. The person turns that on in People's settings, under Days. Until then, the people come from Contacts.
+Days works without the People app. With it, guests can show what the person wrote about them and who is due, and People can know whom the person sees and when. Each app has a switch for what it shares: People's is in its settings under Days, and Days' is in its settings under People. Until People shares, the people come from Contacts.
 
 ## What People does
 
@@ -10,11 +10,7 @@ Days works without the People app. With it, guests can show what the person wrot
 
 `DAYS_PEOPLE_GROUP` and `DAYS_PEOPLE_KEYCHAIN` in `App/Config/Shared.xcconfig` name the two groups, and the app's entitlements list them.
 
-## What People doesn't know yet
-
-People reads Apple's calendar, and events from Days aren't in it. So People doesn't show them, doesn't ask for a note after them, and can say that someone is due whom you have just seen. Days itself suggests nobody who is in an event of the next 60 days. To change this, Days would have to share its events with People.
-
-## The file
+## The people: `people-1.sealed`
 
 JSON, sealed with AES-GCM. The 256-bit key is a generic password in the Keychain access group, with the service `days` and the account `key`. People makes it.
 
@@ -29,4 +25,32 @@ JSON, sealed with AES-GCM. The 256-bit key is a generic password in the Keychain
 | `circle`, `lastContact`, `dueSince` | For who it's time to see, as of the last time People was open |
 | `note` | The latest note, as plain text, if the person shares notes |
 
-Days only reads it, keeps it in memory, and never writes to People. An event stores a guest's name, email and ID, so it stays readable without People.
+Days only reads it and keeps it in memory. An event stores a guest's name, email and ID, so it stays readable without People. A guest who is linked to someone shows under the name that People has now. The stored name stays as it was.
+
+## The events: `events-1.sealed`
+
+Days writes it next to the other file, in `Shared` in the same App Group, a second after an event changes and when the app comes to the front. It only writes when something in it changed. It's sealed in the same way, with its own name in the seal and a key of its own: the same access group and the account `key`, but the service `people`. Days makes that key.
+
+The person turns this on in Days' settings, under People. Off is where it starts, and turning it off deletes the file. Each device has a switch and a file of its own, with what that device has.
+
+`EventsSnapshot` in `CalendarShare` is the format: `version` (1), `madeAt`, `from`, `to` and `events`. It has every event that touches the days from `from` to `to`, about four years back and 60 days ahead. One that isn't there was deleted, called off or turned down, or this device doesn't have it yet. A missing file says nothing about any event but that they aren't shared now.
+
+Moments are in UTC, such as `2026-12-22T09:00:00Z`. Days are texts, such as `2026-12-22`, as the device's time zone has them. A field without a value is left out. A series has one entry for each of its days:
+
+| Field | |
+| --- | --- |
+| `event` | `event:…`. It's the same on all devices, for all days of a series, and after the event moved |
+| `day` | Only for a series: the day the rule has it on, also after that one time moved. With `event` it names one time. Moving a whole series to other days changes it |
+| `uid` | The event's `UID` in a calendar file. The same event can also be in Apple's calendar, under this name |
+| `title`, `place` | Texts. There is always a title |
+| `start`, `end` | Moments |
+| `firstDay`, `lastDay` | The days it's on. For one with `isAllDay`, these count and not the moments |
+| `isAllDay` | |
+| `repeats` | `daily`, `weekday` (weekly on one day), `weekly` (on several), `monthly`, `yearly` or `other`. Left out for one that doesn't repeat |
+| `guests` | Everyone but the person themselves, or an empty list. Each has a `name`, and if known `email`, `person` and `answer` (`yes`, `no` or `maybe`). `person` is a `person:…` of People, which may be gone there by now, or `-` when the person said that it's nobody they know |
+
+A guest without a `person` may be someone People knows by their `email`. A name alone can be anyone, so it's a question and never a guess.
+
+The person's own notes, links and alerts aren't in the file, and neither are events of other calendars, which People reads itself.
+
+`days://event?id=<event>` opens an event in Days, and `days://event?id=<event>/<day>` one day of a series.

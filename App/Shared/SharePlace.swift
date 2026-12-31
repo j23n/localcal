@@ -1,11 +1,13 @@
 import CalendarShare
 import Foundation
 
-/// Where the app leaves files for its widgets, and where it finds what People
-/// left. A build without a team has neither.
+/// Where the app leaves files for its widgets, and where it and People leave
+/// files for each other. A build without a team has neither.
 nonisolated enum SharePlace {
     static let widgets = place(group: "DaysAppGroup", keychain: "DaysKeychain", service: "widgets")
     static let people = place(group: "DaysPeopleGroup", keychain: "DaysPeopleKeychain", service: "days")
+    /// The other way around. It has a key of its own, which this app makes.
+    static let events = place(group: "DaysPeopleGroup", keychain: "DaysPeopleKeychain", service: "people")
 
     struct Place: Sendable {
         let folder: URL

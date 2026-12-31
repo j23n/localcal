@@ -70,6 +70,8 @@ final class AppModel {
     /// People the person doesn't want suggested today.
     private(set) var notNow: Set<String> = []
     private var publishing: Task<Void, Never>?
+    /// Until then the library looks empty, and People would take that for deleted events.
+    private var hasLoaded = false
 
     init(library: CalendarLibrary, defaults: UserDefaults, device: DeviceCalendars, people: PeopleModel, isDemo: Bool = false) {
         (self.library, self.defaults, self.device, self.people, self.isDemo) = (library, defaults, device, people, isDemo)
@@ -152,7 +154,10 @@ final class AppModel {
         device.onChange = { [weak self] in self?.changed() }
         people.onChange = { [weak self] in self?.changed() }
         Task {
-            do { try await library.load() } catch { fail(error) }
+            do {
+                try await library.load()
+                hasLoaded = true
+            } catch { fail(error) }
             state = await library.state
             #if DEBUG
             if isDemo { await DemoData.fill(self) }
@@ -214,6 +219,7 @@ final class AppModel {
     /// Works out again what the screens show.
     private func changed() {
         cache = [:]
+        state.agenda = state.agenda.naming(people.people)
         directory = Directory(people.people, source: people.source, events: state.agenda.shown)
         questions = Question.all(in: state.agenda, from: today)
         publish()
@@ -222,8 +228,11 @@ final class AppModel {
     /// Alerts, widgets and search, a moment after the last change.
     private func publish() {
         guard !isDemo else { return }
-        publishing?.cancel()
+        let before = publishing
+        before?.cancel()
         publishing = Task {
+            // Two at once could leave the older file.
+            await before?.value
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
             let own = state.agenda.occurrences(in: (today - 1)...(today + 366), zone: zone)
@@ -232,6 +241,7 @@ final class AppModel {
             let shown = occurrences(in: today...last), birthdays = directory.birthdays(in: today...last).map { Glance.Birthday(day: $0.day, name: $0.person.name) }
             Glances.publish(Glance(shown, birthdays: birthdays, madeAt: Date()) { color(of: $0) })
             await Search.index(own)
+            if hasLoaded { await PeopleEvents.publish(sharesWithPeople ? state.agenda : nil, now: Date(), zone: zone) }
             #if os(iOS)
             await LockScreen.plan(showsOnLockScreen ? shown.filter { $0.event != nil } : [], now: Date()) { color(of: $0) }
             #endif
@@ -260,6 +270,11 @@ final class AppModel {
     var hidden: Set<String> {
         get { Set(defaults.stringArray(forKey: "hiddenCalendars") ?? []) }
         set { defaults.set(newValue.sorted(), forKey: "hiddenCalendars"); changed() }
+    }
+
+    /// Whether People may read the events (docs/PEOPLE.md).
+    var sharesWithPeople: Bool = UserDefaults.standard.bool(forKey: "sharesWithPeople") {
+        didSet { defaults.set(sharesWithPeople, forKey: "sharesWithPeople"); publish() }
     }
 
     #if os(iOS)

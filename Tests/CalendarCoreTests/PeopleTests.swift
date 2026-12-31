@@ -49,6 +49,26 @@ struct PeopleTests {
         #expect(directory.toSee(Agenda([]), now: now, zone: berlin, skipping: ["person:1", "person:4"]) == nil)
     }
 
+    @Test func aGuestHasTheNameThatPeopleHasNow() {
+        var content = Content(title: "Choir", when: when("2027-01-05/P1D"))
+        (content.guests, content.rule) = ([people[0].guest, Guest(name: "Hanna Weber")], Rule(.weekly))
+        var event = Event.new(content)
+        // Someone who comes on one day only.
+        var oneDay = event.content(on: day("2027-01-12"))
+        oneDay.guests.append(people[3].guest)
+        event = event.applying(event.edits(to: oneDay, on: day("2027-01-12")))
+        let now = [KnownPerson(id: "person:1", name: "Hanna Zander"), KnownPerson(id: "person:4", name: "Owen Reed")]
+        let agenda = Agenda([event]).naming(now), found = agenda.occurrences(in: day("2027-01-05")...day("2027-01-12"), zone: berlin)
+        // A name that nobody linked stays.
+        #expect(found.map { $0.content.guests.map(\.name) } == [["Hanna Weber", "Hanna Zander"], ["Hanna Weber", "Hanna Zander", "Owen Reed"]])
+        #expect(agenda.search("zander").count == 1)
+        // Changing something else doesn't write the names.
+        var changed = agenda.events[event.id]!.content
+        changed.place = "Town hall"
+        #expect(agenda.events[event.id]!.edits(to: changed) == [Field.place: "Town hall"])
+        #expect(Agenda([event]).naming([]).events == [event.id: event])
+    }
+
     @Test func theSameEventTypedTwiceIsAQuestion() throws {
         func dinner(_ id: String, _ when: String, _ more: Fields = [:]) -> Event { Event(id: "event:" + id, own: [Field.title: "Dinner", Field.when: when].merging(more) { $1 })! }
         let a = dinner("a", "2027-01-05T19:00/PT1H/Europe/Berlin", [Field.notes: "One"]), b = dinner("b", "2027-01-05T18:00/PT2H/UTC", [Field.title: "dinner ", Field.place: "Lokal", Field.notes: "Two"])

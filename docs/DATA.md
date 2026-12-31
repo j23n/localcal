@@ -48,4 +48,6 @@ An empty text means that the person cleared it. A missing name means that nobody
 
 The widgets read `glance-1.sealed` in the App Group, with the titles, places and times of two weeks. It's encrypted with a key in the Keychain that only the app and its widgets can read.
 
+People reads `events-1.sealed`, if the person shares their events with it ([PEOPLE.md](PEOPLE.md)). It has titles, places, times and guests, and no notes.
+
 Spotlight's index has the title, place and time of what is coming, on the device only. Notifications and Live Activities hold the same. An exported file and an invitation are readable by whoever has them. An invitation leaves out the person's notes.

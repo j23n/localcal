@@ -19,6 +19,32 @@ enum Glances {
     }
 }
 
+/// Leaves the events for the People app, or takes them away again.
+enum PeopleEvents {
+    private static var last: EventsSnapshot?
+
+    /// - Parameter agenda: `nil` when the person doesn't share them.
+    static func publish(_ agenda: Agenda?, now: Date, zone: TimeZone) async {
+        do { last = try await write(agenda, unless: last, now: now, zone: zone) } catch {
+            last = nil
+            AppModel.log.error("People didn’t get the events: \(String(describing: type(of: error)), privacy: .public)")
+        }
+    }
+
+    /// Four years of events take a moment, so this isn't on the main actor.
+    @concurrent private static func write(_ agenda: Agenda?, unless last: EventsSnapshot?, now: Date, zone: TimeZone) async throws -> EventsSnapshot? {
+        guard let place = SharePlace.events else { return nil }
+        guard let agenda else {
+            try place.file(EventsSnapshot.fileName)?.remove()
+            return nil
+        }
+        let new = EventsSnapshot(agenda, now: now, zone: zone)
+        if let last, last.says(new) { return last }
+        try place.fileOrMake(EventsSnapshot.fileName).write(new)
+        return new
+    }
+}
+
 /// Finds events in the system's search. The index stays on the device.
 enum Search {
     private static var last: Set<Occurrence> = []

@@ -18,7 +18,7 @@ A local-first calendar for iPhone, iPad and Mac. The README says what it does, [
 | Folder | What is in it | May use |
 | --- | --- | --- |
 | `Sources/CalendarCore` | Days, repeats, events, calendar files, typed text, phrases | Foundation |
-| `Sources/CalendarShare` | The sealed files for the widgets and from People | CalendarCore, Swift Crypto |
+| `Sources/CalendarShare` | The sealed files for the widgets, and those to and from People | CalendarCore, Swift Crypto |
 | `Sources/CalendarLibrary` | The synced library | The two above, SyncKit, SyncKitUI, Automerge |
 | `App/Days` | The screens, and what talks to the system | All |
 | `App/Widgets` | Widgets, the control and the Live Activity | CalendarCore and CalendarShare |

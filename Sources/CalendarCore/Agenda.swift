@@ -74,6 +74,13 @@ public struct Agenda: Sendable {
 
     public var shown: [Event] { single + series }
 
+    /// The same events, with guests called what People or Contacts calls them now.
+    public func naming(_ people: [KnownPerson]) -> Agenda {
+        // A guest who is linked to someone has an ID made from theirs.
+        let names = Dictionary(people.map { ($0.guest.id, $0.name) }, uniquingKeysWith: { a, _ in a })
+        return names.isEmpty ? self : Agenda(events.values.map { $0.naming(names) }, me: me)
+    }
+
     /// What is on during these days, in order.
     public func occurrences(in range: ClosedRange<Day>, zone: TimeZone, hiding hidden: Set<String> = []) -> [Occurrence] {
         var result: [Occurrence] = []

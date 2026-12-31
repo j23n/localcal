@@ -44,6 +44,34 @@ struct ShareTests {
         ])
     }
 
+    /// The text is what People's own test has to read. A change here needs one
+    /// there.
+    @Test func writesWhatPeopleReads() throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var dinner = Content(title: "Dinner", when: try #require(When("2026-12-22T19:00/PT2H/Europe/Berlin")))
+        (dinner.place, dinner.notes) = ("Lokal", "Secret")
+        dinner.guests = [Guest(name: "Elise", email: "elise@example.com", person: "person:abc", answer: .yes), Guest(name: "Jonas"), Guest(name: "Mara", person: "contact:1")]
+        var walk = Content(when: try #require(When("2026-12-20/P1D")))
+        (walk.guests, walk.rule) = ([Guest(name: "Jonas", person: "-")], Rule(.weekly, end: .after(1)))
+        func off(_ id: String, _ more: Fields) -> Event { Event(id: "event:" + id, own: [Field.title: "Off", Field.when: "2026-12-22/P1D"].merging(more) { $1 })! }
+        let agenda = Agenda([.new(dinner, id: "event:a"), .new(walk, id: "event:b"), off("c", [Field.status: "CANCELLED"]), off("d", [Field.answer: "no"]), off("e", [Field.when: "2027-06-01/P1D"])])
+        let now = try Date("2026-12-22T09:00:00Z", strategy: .iso8601), snapshot = EventsSnapshot(agenda, now: now, zone: berlin)
+        let key = Data(repeating: 7, count: 32), file = SealedFile(folder.appending(path: EventsSnapshot.fileName), key: key)
+        try file.write(snapshot)
+        let json = try AES.GCM.open(AES.GCM.SealedBox(combined: Data(contentsOf: file.url)), using: SymmetricKey(data: key), authenticating: Data("events-1.sealed".utf8))
+        #expect(String(decoding: json, as: UTF8.self).replacing("\\/", with: "/") == #"{"events":[{"day":"2026-12-20","end":"2026-12-20T23:00:00Z","event":"event:b","firstDay":"2026-12-20","guests":[{"name":"Jonas","person":"-"}],"isAllDay":true,"lastDay":"2026-12-20","repeats":"weekday","start":"2026-12-19T23:00:00Z","title":"With Jonas","uid":"b@days"},{"end":"2026-12-22T20:00:00Z","event":"event:a","firstDay":"2026-12-22","guests":[{"answer":"yes","email":"elise@example.com","name":"Elise","person":"person:abc"},{"name":"Jonas"},{"name":"Mara"}],"isAllDay":false,"lastDay":"2026-12-22","place":"Lokal","start":"2026-12-22T18:00:00Z","title":"Dinner","uid":"a@days"}],"from":"2022-12-19","madeAt":"2026-12-22T09:00:00Z","to":"2027-02-20","version":1}"#)
+        #expect(try file.read(EventsSnapshot.self) == snapshot)
+        // Nobody said that they don't know whoever invited them.
+        let invited = Event(id: "event:k/f", own: [Field.when: "2026-12-22/P1D", Field.organizerName: "Priya", Field.organizerEmail: "priya@example.com"])!
+        #expect(EventsSnapshot(Agenda([invited]), now: now, zone: berlin).events[0].guests.map { [$0.name, $0.email, $0.person] } == [["Priya", "priya@example.com", nil]])
+        // One that moved is still the same to People.
+        let moved = walk.when.moved(to: Day("2026-12-21")!), series = Event.new(walk, id: "event:b").applying([Field.change(walk.when.day, Field.when): moved.description])
+        let item = EventsSnapshot(Agenda([series]), now: now, zone: berlin).events[0]
+        #expect(item.day == walk.when.day)
+        #expect(item.firstDay == moved.day)
+        #expect(EventsSnapshot(agenda, now: now.addingTimeInterval(60), zone: berlin).says(snapshot))
+    }
+
     @Test func aWidgetKnowsWhenToChange() throws {
         let events = ["2026-12-29T10:00/PT1H", "2026-12-29T19:00/PT2H", "2026-12-29/P2D", "2026-12-31T09:00/PT1H"].enumerated().map { Event(id: "event:\($0)", own: [Field.title: "\($0)", Field.when: $1])! }
         let now = try Date("2026-12-29T10:30:00Z", strategy: .iso8601), today = Day(now, in: berlin)

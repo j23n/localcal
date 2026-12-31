@@ -175,6 +175,19 @@ public struct Event: Identifiable, Hashable, Sendable {
     public var outdatedGuests: [Guest] { content.guests.filter { $0.asked.map { $0 < sequence } ?? false } }
     public var wasSent: Bool { content.guests.contains { $0.asked != nil } }
 
+    /// The same event with the names that its guests have now. What is saved keeps
+    /// the old ones, for a device that doesn't know the people.
+    func naming(_ names: [String: String]) -> Event {
+        var new = own
+        for (key, value) in own where !value.isEmpty && key.hasSuffix(".name") {
+            // Also a guest of one day: `change.<day>.guest.<id>.name`.
+            let parts = key.split(separator: ".")
+            guard parts.count >= 3, parts[parts.count - 3] == "guest", let name = names[String(parts[parts.count - 2])] else { continue }
+            new[key] = name
+        }
+        return new == own ? self : Event(id: id, own: new, file: file, others: others) ?? self
+    }
+
     // MARK: Days of a series
 
     /// How it is on one day of a series: `day` is when the rule has it.

@@ -27,7 +27,7 @@ let package = Package(
     targets: [
         // What an event is, when it happens, files and typed text. Foundation only.
         .target(name: "CalendarCore"),
-        // What the app leaves for its widgets, and what People leaves for the app.
+        // What the app leaves for its widgets, and what it and People leave for each other.
         .target(name: "CalendarShare", dependencies: ["CalendarCore", .product(name: "Crypto", package: "swift-crypto")]),
         // The only module that reads and edits SyncKit's documents.
         .target(
