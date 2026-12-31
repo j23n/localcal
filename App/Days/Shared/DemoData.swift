@@ -55,13 +55,16 @@ enum DemoData {
 
     private static func when(_ date: String, _ hour: Double, _ hours: Double) -> When { .time(start: LocalTime(day: day(date), second: Int(hour * 3600)), length: Int(hours * 3600), zone: zone.identifier) }
 
-    private static func event(_ id: String, _ title: String, _ when: When, _ guests: [Guest] = [], place: String = "", rule: Rule? = nil, notes: String = "", alerts: Set<Int> = [30]) -> Event {
+    private static func event(_ id: String, _ title: String, _ when: When, _ guests: [Guest] = [], place: String = "", rule: Rule? = nil, notes: String = "", alerts: Set<Int> = [30], calendar: String = Content.firstCalendar) -> Event {
         var content = Content(title: title, when: when)
+        content.calendar = calendar
         (content.guests, content.place, content.rule, content.notes, content.alerts) = (guests, place, rule, notes, alerts)
         return Event.new(content, id: "event:" + id)
     }
 
     private static let lunch = "5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b911", brunch = "5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b912", choir = "5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b913"
+
+    private static let club = CalendarInfo(id: "calendar:5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b930", name: "Clubs", color: 0, order: 1)
 
     private static var events: [Event] {
         let hanna = Guest(name: "Hanna")
@@ -71,13 +74,13 @@ enum DemoData {
             event(lunch, "Lunch", when("2026-12-22", 12.5, 1), [person("Ines")], place: "Café Linde", notes: "Bring the contract."),
             event("5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b921", "Coffee", when("2026-12-22", 15.5, 0.75), [hanna], place: "Harbor café"),
             event("5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b922", "Train", when("2026-12-22", 18, 1.5), [person("Mara")], place: "Central station"),
-            event(choir, "Choir", when("2026-12-02", 17, 1.5), place: "Town hall", rule: Rule(.weekly), alerts: [60]),
+            event(choir, "Choir", when("2026-12-02", 17, 1.5), place: "Town hall", rule: Rule(.weekly), alerts: [60], calendar: club.id),
             event("5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b923", "Dinner at Jonas’s", when("2026-12-23", 19, 3), [person("Jonas")], place: "14 Garden Row"),
             event("5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b924", "Dinner at Jonas’s", when("2026-12-23", 19, 3), [person("Jonas")], notes: "Bring the sea chart."),
-            event(brunch, "Brunch", when("2026-12-27", 11, 2), [person("Owen"), person("Hanna Virtanen")]),
+            event(brunch, "Brunch", when("2026-12-27", 11, 2), [person("Owen"), person("Hanna Virtanen")], calendar: club.id),
             event("5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b925", "Walk", when("2026-12-26", 11, 1.5), [person("Elise")]),
             event("5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b926", "Movie", when("2026-12-11", 20, 2), [person("Mara")], place: "Odeon"),
-            event("5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b927", "Hike", .allDay(start: day("2026-12-05"), days: 2), [person("Owen"), person("Elise")]),
+            event("5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b927", "Hike", .allDay(start: day("2026-12-05"), days: 2), [person("Owen"), person("Elise")], calendar: club.id),
             event("5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b928", "Dentist", when("2026-12-15", 9, 0.5)),
         ]
     }
@@ -85,6 +88,7 @@ enum DemoData {
     /// Puts the events in, and opens what a picture asks for.
     static func fill(_ model: AppModel) async {
         do {
+            try await model.library.save(club)
             try await model.library.save(new: events)
             var you = Preferences()
             (you.name, you.email) = ("Alex Example", "alex@example.com")

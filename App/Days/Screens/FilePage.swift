@@ -107,7 +107,7 @@ private struct InvitationPage: View {
                     Text(model.phrases.whole(content.when)).font(.system(size: Theme.text + 1))
                     if let rule = content.rule { Text(model.phrases.rule(rule, from: content.when.day)).font(.system(size: Theme.text)) }
                     if let place = content.place.filled { Label(place, systemImage: "mappin.and.ellipse").font(.system(size: Theme.text)) }
-                }.colorCard(.number(organizer.color)).padding(.top, 8)
+                }.colorCard(.number(model.color(of: known?.content ?? content))).padding(.top, 8)
                 clashes(content.when)
             }
             SectionTitle("Are you going?")
@@ -170,7 +170,7 @@ private struct CancelledPage: View {
                 Text("\(event.organizer?.firstName ?? "The sender") canceled").font(.system(size: Theme.text, weight: .semibold))
                 Text(Phrases.title(event.content)).font(.system(size: 24, weight: .heavy))
                 Text(entry.onlyDays.isEmpty ? model.phrases.whole(event.content.when) : Phrases.list(entry.onlyDays.sorted().map { model.phrases.date($0) })).font(.system(size: Theme.text))
-            }.colorCard(.number(event.organizer?.color)).padding(.top, 8)
+            }.colorCard(.number(model.color(of: event.content))).padding(.top, 8)
             Footnote("It stays in your calendar, crossed out, until you delete it.")
         } bottom: {
             HStack(spacing: 10) {
@@ -201,7 +201,7 @@ private struct AnswersPage: View {
                         }
                     }
                     if item.isOutdated { Text("The answer is to an earlier time. Send the change, if you haven’t yet.").font(.system(size: Theme.small)) }
-                }.colorCard(.number(item.guest.color)).padding(.top, 8)
+                }.colorCard(.number(model.color(of: item.event.content))).padding(.top, 8)
             }
             if missing > 0 { Footnote(noted.isEmpty ? "This is an answer to an event that isn’t in your calendar, or from someone who isn’t a guest of it." : "\(Phrases.count(missing, "more answer")) didn’t fit any event or guest.") }
         } bottom: { Button("Done") { model.sheet = nil }.buttonStyle(.pill(fills: true)) }

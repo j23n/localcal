@@ -10,6 +10,8 @@ final class DeviceCalendars {
         let id: String
         let name: String
         let account: String
+        /// Which of the theme's colors is closest to its own.
+        let color: Int?
     }
 
     enum Access { case notAsked, allowed, denied }
@@ -27,7 +29,7 @@ final class DeviceCalendars {
         (self.defaults, self.demo) = (defaults, demo)
         hidden = Set(defaults.stringArray(forKey: "hiddenDeviceCalendars") ?? [])
         if demo != nil {
-            (permission, calendars) = (.allowed, [Info(id: "work", name: "Work", account: "Exchange"), Info(id: "holidays", name: "Holidays", account: "Subscribed")])
+            (permission, calendars) = (.allowed, [Info(id: "work", name: "Work", account: "Exchange", color: 3), Info(id: "holidays", name: "Holidays", account: "Subscribed", color: 1)])
             return
         }
         readAccess()
@@ -59,13 +61,20 @@ final class DeviceCalendars {
     }
 
     private func readCalendars() {
-        calendars = permission == .allowed ? store.calendars(for: .event).map { Info(id: $0.calendarIdentifier, name: $0.title, account: $0.source?.title ?? "") }.sorted { ($0.account, $0.name) < ($1.account, $1.name) } : []
+        calendars = permission == .allowed ? store.calendars(for: .event).map { Info(id: $0.calendarIdentifier, name: $0.title, account: $0.source?.title ?? "", color: Self.color($0.cgColor)) }.sorted { ($0.account, $0.name) < ($1.account, $1.name) } : []
     }
 
     /// Those that the person doesn't want to see here.
     var hidden: Set<String> { didSet { defaults.set(hidden.sorted(), forKey: "hiddenDeviceCalendars"); onChange?() } }
 
     func name(of calendar: String) -> String { calendars.first { $0.id == calendar }?.name ?? "Another calendar" }
+
+    func color(of calendar: String) -> Int? { calendars.first { $0.id == calendar }?.color }
+
+    private static func color(_ color: CGColor?) -> Int? {
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB), let parts = color?.converted(to: space, intent: .defaultIntent, options: nil)?.components, parts.count >= 3 else { return nil }
+        return CalendarColor.nearest(red: parts[0], green: parts[1], blue: parts[2])
+    }
 
     // MARK: Events
 

@@ -39,7 +39,7 @@ nonisolated struct Hue: Sendable {
     static let sky = Hue(tint: Color(light: 0xDBF1F8, dark: 0x182F3D), mid: Color(light: 0xB1E0EF, dark: 0x144A5D), ink: Color(light: 0x115468, dark: 0xC4E8F3))
     static let plum = Hue(tint: Color(light: 0xECE6F6, dark: 0x372E4A), mid: Color(light: 0xD9CCEF, dark: 0x55447A), ink: Color(light: 0x5F4A8C, dark: 0xDCCFF8))
 
-    /// People picks from these by number, so their order stays.
+    /// People and calendars pick from these by number, so their order stays.
     static let people: [Hue] = [.orange, .green, .yellow, .blue, .pink, .lime, .violet, .sky]
     static let names = ["Orange", "Green", "Yellow", "Blue", "Pink", "Lime", "Violet", "Sky"]
 
@@ -47,7 +47,8 @@ nonisolated struct Hue: Sendable {
     static func number(_ number: Int?) -> Hue { number.flatMap { people.indices.contains($0) ? people[$0] : nil } ?? .plum }
 }
 
-/// The app itself is white, lavender and plum. Other colors come from people.
+/// The app itself is white, lavender and plum. Other colors come from
+/// calendars and people.
 nonisolated enum Theme {
     static let ink = Color(light: 0x322B3D, dark: 0xF1EDF6)
     static let muted = Color(light: 0x6B6478, dark: 0xAEA6BB)

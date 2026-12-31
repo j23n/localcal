@@ -28,7 +28,8 @@ struct Avatar: View {
 }
 
 extension Avatar {
-    init(_ guest: Guest, size: CGFloat = Theme.fit(40, iPad: 36, mac: 30)) { self.init(initials: guest.initials, hue: .number(guest.color), size: size) }
+    /// - Parameter hue: the event's, where this stands for the event. Otherwise it's the guest's own.
+    init(_ guest: Guest, hue: Hue? = nil, size: CGFloat = Theme.fit(40, iPad: 36, mac: 30)) { self.init(initials: guest.initials, hue: hue ?? .number(guest.color), size: size) }
 }
 
 /// Rounded buttons, as in People.

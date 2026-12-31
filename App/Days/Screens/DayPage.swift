@@ -253,8 +253,7 @@ private struct Suggestion: View {
     }
 }
 
-/// An event in the day: in the color of who's there, or white when it comes from
-/// another calendar.
+/// An event in the day, in the color of its calendar.
 struct EventBox: View {
     let occurrence: Occurrence
     var isSmall = false
@@ -264,19 +263,19 @@ struct EventBox: View {
     var body: some View {
         let isDevice = occurrence.event == nil, hue = Hue.number(model.color(of: occurrence)), guests = occurrence.content.guests
         HStack(spacing: 10) {
-            if !isDevice, !isSmall, !isNarrow, let guest = occurrence.content.mainGuest, model.directory.candidates(for: guest).isEmpty { Avatar(guest, size: 36) }
+            if !isDevice, !isSmall, !isNarrow, let guest = occurrence.content.mainGuest, model.directory.candidates(for: guest).isEmpty { Avatar(guest, hue: hue, size: 36) }
             VStack(alignment: .leading, spacing: 1) {
                 Text(Phrases.title(occurrence.content)).font(.system(size: isSmall ? 13 : Theme.text, weight: .bold)).strikethrough(occurrence.isCancelled).lineLimit(isNarrow ? 2 : 1)
-                if let detail { Text(detail).font(.system(size: isSmall ? 11 : Theme.small)).lineLimit(1).foregroundStyle(isDevice ? Theme.muted : hue.ink) }
+                if let detail { Text(detail).font(.system(size: isSmall ? 11 : Theme.small)).lineLimit(1) }
             }
             Spacer(minLength: 0)
-            if isDevice, !isSmall, !isNarrow { HStack(spacing: -8) { ForEach(guests.prefix(3)) { Avatar($0, size: 30).overlay { Circle().strokeBorder(Theme.card, lineWidth: 1.5) } } } }
+            if isDevice, !isSmall, !isNarrow { HStack(spacing: -8) { ForEach(guests.prefix(3)) { Avatar($0, hue: hue, size: 30).overlay { Circle().strokeBorder(hue.tint, lineWidth: 1.5) } } } }
         }
         .padding(.horizontal, 12).padding(.vertical, isSmall ? 0 : 7)
-        .foregroundStyle(isDevice ? Theme.ink : hue.ink)
+        .foregroundStyle(hue.ink)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isSmall ? .leading : .topLeading)
-        .background(isDevice ? Theme.card : hue.tint, in: .rect(cornerRadius: min(Theme.innerRadius, 14)))
-        .overlay { if isDevice || occurrence.myAnswer == .maybe { RoundedRectangle(cornerRadius: min(Theme.innerRadius, 14)).strokeBorder(isDevice ? Theme.line : hue.ink.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: isDevice ? [] : [4, 3])) } }
+        .background(hue.tint, in: .rect(cornerRadius: min(Theme.innerRadius, 14)))
+        .overlay { if occurrence.myAnswer == .maybe { RoundedRectangle(cornerRadius: min(Theme.innerRadius, 14)).strokeBorder(hue.ink.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3])) } }
         .opacity(occurrence.myAnswer == .no || occurrence.isCancelled ? 0.5 : 1)
         .contentShape(.rect)
         .accessibilityElement(children: .ignore).accessibilityLabel([Phrases.title(occurrence.content), model.phrases.hours(occurrence), occurrence.content.place.filled, occurrence.isCancelled ? "Canceled" : nil].compactMap(\.self).joined(separator: ", "))

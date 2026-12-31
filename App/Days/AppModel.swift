@@ -297,11 +297,13 @@ final class AppModel {
     }
     #endif
 
-    /// Whose color it has: the calendar's, or else the first guest's.
+    /// The color of its calendar.
     func color(of occurrence: Occurrence) -> Int? {
-        guard occurrence.event != nil else { return nil }
-        return occurrence.content.mainGuest?.color ?? state.calendar(occurrence.content.calendar).color
+        if case let .device(_, calendar) = occurrence.origin { return device.color(of: calendar) }
+        return color(of: occurrence.content)
     }
+
+    func color(of content: Content) -> Int? { state.calendar(content.calendar).color }
 
     func calendarName(of occurrence: Occurrence) -> String {
         if case let .device(_, calendar) = occurrence.origin { return device.name(of: calendar) }

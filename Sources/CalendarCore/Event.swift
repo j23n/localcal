@@ -94,7 +94,7 @@ public struct Content: Hashable, Sendable {
         return fields.filter { !$0.value.isEmpty }
     }
 
-    /// The person whose color it has.
+    /// Whom a day or a list shows it with.
     public var mainGuest: Guest? { guests.first }
 }
 
@@ -343,7 +343,7 @@ public struct Event: Identifiable, Hashable, Sendable {
 public struct CalendarInfo: Identifiable, Hashable, Sendable {
     public let id: String
     public var name: String
-    /// Which of the theme's colors it has. `nil` takes the guests' colors.
+    /// Which of the theme's colors it has. `nil` is plum.
     public var color: Int?
     public var order: Double
 

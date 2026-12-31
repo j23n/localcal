@@ -98,6 +98,7 @@ struct SettingsPage: View {
                 case .allowed:
                     ForEach(model.device.calendars) { calendar in
                         HStack(spacing: 12) {
+                            Circle().fill(Hue.number(calendar.color).ink).frame(width: 12, height: 12)
                             TwoLines(title: calendar.name, detail: calendar.account.filled)
                             Spacer(minLength: 0)
                             visible(calendar.name, Binding { !model.device.hidden.contains(calendar.id) } set: { if $0 { model.device.hidden.remove(calendar.id) } else { model.device.hidden.insert(calendar.id) } })
@@ -217,7 +218,6 @@ private struct CalendarPage: View {
                         ForEach(Hue.people.indices, id: \.self) { swatch($0, Hue.names[$0]) }
                     }.padding(.horizontal, 16).padding(.vertical, 10)
                 }
-                Footnote("Events with guests have the color of the first guest.")
                 if !isNew, info.id != Content.firstCalendar {
                     Button("Delete calendar", role: .destructive) { asksToDelete = true }.buttonStyle(.pill(.danger, fills: true)).padding(.top, 24)
                         .confirmationDialog("Delete \(info.name)?", isPresented: $asksToDelete, titleVisibility: .visible) {

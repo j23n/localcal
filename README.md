@@ -4,7 +4,7 @@ A local-first calendar for iPhone, iPad and Mac that knows who you're seeing. Ev
 
 > **Unfinished.** Don't keep your only calendar in it yet.
 
-- **Day** shows what is on, in the colors of the people you see, with birthdays and a line for the time it is now. A week above it leads to the days around it.
+- **Day** shows what is on, in the colors of your calendars, with birthdays and a line for the time it is now. A week above it leads to the days around it.
 - **Month** shows who is on which day. The Mac and a wide iPad show it beside the day.
 - **New events** are a line of text: "Dinner with Hanna Thursday 7pm". Everything the app understood is below it and can be changed: start and end, repeats, guests, place, alerts.
 - **People** come from your contacts, if you allow it. If you type a name that fits several people, the app asks which one you mean. With the [People](https://github.com/j23n/people) app it can also show what you wrote about someone and who is due, once you turn that on in People's settings, and People can know about your events, once you turn that on here ([docs/PEOPLE.md](docs/PEOPLE.md)). Without either, guests are names.

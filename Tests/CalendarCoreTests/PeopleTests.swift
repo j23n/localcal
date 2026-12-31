@@ -35,6 +35,14 @@ struct PeopleTests {
         #expect(directory.person(for: Guest(name: "H", email: "Hanna@example.com"))?.id == "person:1")
     }
 
+    /// The colors that Apple's calendar offers, a red of its own and a gray.
+    @Test func anotherCalendarHasTheClosestColor() {
+        let found = [0xFF9500, 0x63DA38, 0xFFCC00, 0x007AFF, 0xFF2968, 0xCC73E1, 0x1BADF8, 0xA2845E, 0xFF3B30, 0x8E8E93, 0x000000].map { hex in
+            CalendarColor.nearest(red: Double(hex >> 16 & 0xFF) / 255, green: Double(hex >> 8 & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+        }
+        #expect(found == [0, 1, 2, 3, 4, 6, 7, 0, 4, nil, nil])
+    }
+
     @Test func birthdays() {
         let found = Directory(people).birthdays(in: day("2026-12-29")...day("2027-03-01"))
         #expect(found.map { "\($0.day) \($0.person.firstName) \($0.age ?? 0)" } == ["2026-12-30 Hanna 36", "2027-02-28 Oz 0"])

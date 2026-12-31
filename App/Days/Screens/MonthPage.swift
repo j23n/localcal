@@ -68,13 +68,14 @@ struct MonthPage: View {
         .accessibilityAddTraits(isPicked ? .isSelected : [])
     }
 
-    /// Whom the person sees that day, and a dot for something without anyone.
+    /// Whom the person sees that day, and a dot for something without anyone, in
+    /// the colors of the calendars.
     @ViewBuilder private func marks(_ events: [Occurrence]) -> some View {
         var seen: Set<String> = []
-        let guests = events.compactMap { $0.event == nil ? nil : $0.content.mainGuest }.filter { seen.insert($0.id).inserted }
+        let guests = events.compactMap { event in event.event == nil ? nil : event.content.mainGuest.map { (guest: $0, hue: Hue.number(model.color(of: event))) } }.filter { seen.insert($0.guest.id).inserted }
         if isBeside { ForEach(events.prefix(4)) { Circle().fill(Hue.number(model.color(of: $0)).ink).frame(width: 5, height: 5) } } else {
-            ForEach(guests.prefix(2)) { Avatar($0, size: 20) }
-            if guests.count < 2, events.contains(where: { $0.content.mainGuest == nil || $0.event == nil }) { Circle().fill(Hue.plum.mid).frame(width: 8, height: 8).padding(.leading, guests.isEmpty ? 0 : 6) }
+            ForEach(guests.prefix(2), id: \.guest.id) { Avatar($0.guest, hue: $0.hue, size: 20) }
+            if guests.count < 2, let other = events.first(where: { $0.content.mainGuest == nil || $0.event == nil }) { Circle().fill(Hue.number(model.color(of: other)).mid).frame(width: 8, height: 8).padding(.leading, guests.isEmpty ? 0 : 6) }
         }
     }
 
@@ -112,7 +113,7 @@ struct EventRow: View {
         let guest = occurrence.event == nil ? nil : occurrence.content.mainGuest, hue = Hue.number(model.color(of: occurrence))
         Button { model.open(occurrence) } label: {
             HStack(spacing: 12) {
-                if let guest { Avatar(guest) } else { Image(systemName: occurrence.event == nil ? "calendar" : "circle.fill").font(.system(size: 13)).foregroundStyle(hue.ink).frame(width: Theme.fit(40, iPad: 36, mac: 30), height: Theme.fit(40, iPad: 36, mac: 30)).background(hue.tint, in: .circle) }
+                if let guest { Avatar(guest, hue: hue) } else { Image(systemName: occurrence.event == nil ? "calendar" : "circle.fill").font(.system(size: 13)).foregroundStyle(hue.ink).frame(width: Theme.fit(40, iPad: 36, mac: 30), height: Theme.fit(40, iPad: 36, mac: 30)).background(hue.tint, in: .circle) }
                 TwoLines(title: Phrases.title(occurrence.content), detail: [occurrence.isCancelled ? "Canceled" : saysDay ? model.phrases.whole(occurrence.content.when) : model.phrases.hours(occurrence), occurrence.content.place.filled].compactMap(\.self).joined(separator: ", "))
                 Spacer(minLength: 0)
             }.row().contentShape(.rect)

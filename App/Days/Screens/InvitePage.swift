@@ -26,7 +26,7 @@ struct InvitePage: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(Phrases.title(content)).font(.system(size: 22, weight: .heavy))
                 Text(model.phrases.whole(content.when)).font(.system(size: Theme.text))
-            }.colorCard(.number(content.mainGuest?.color)).padding(.top, 8)
+            }.colorCard(.number(model.color(of: content))).padding(.top, 8)
             if sender == nil { you }
             SectionTitle("Who gets an invite")
             Card { ForEach(content.guests) { row($0, event) } }
