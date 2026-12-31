@@ -24,7 +24,7 @@ struct DayPage: View {
         HStack(alignment: .top, spacing: 4) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.system(size: 30, weight: .heavy)).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-                Text("\(Phrases.name(model.day.weekday)), \(model.phrases.date(model.day, isShort: false))").font(.system(size: Theme.text)).foregroundStyle(Theme.muted)
+                Text((isNear ? Phrases.name(model.day.weekday) + ", " : "") + model.phrases.date(model.day, isShort: false)).lineLimit(1).minimumScaleFactor(0.8).font(.system(size: Theme.text)).foregroundStyle(Theme.muted)
             }
             Spacer(minLength: 0)
             if model.day != model.today { Button("Today") { withAnimation(.snappy) { model.goToToday() } }.buttonStyle(.pill(.quiet)) }
@@ -32,7 +32,8 @@ struct DayPage: View {
         }
     }
 
-    private var title: String { abs(model.day - model.today) <= 1 ? model.phrases.day(model.day) : Phrases.name(model.day.weekday) }
+    private var isNear: Bool { abs(model.day - model.today) <= 1 }
+    private var title: String { isNear ? model.phrases.day(model.day) : Phrases.name(model.day.weekday) }
 
     /// What has no hour: offers, birthdays and whole days.
     private var above: some View {
