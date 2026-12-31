@@ -97,6 +97,7 @@ final class DeviceCalendars {
         } else { when = .time(start, end, in: event.timeZone ?? zone) }
         var content = Content(title: event.title ?? "", when: when)
         content.place = event.location ?? ""
+        if let point = event.structuredLocation?.geoLocation?.coordinate, !content.place.isEmpty { content.spot = Spot(latitude: point.latitude, longitude: point.longitude) }
         content.link = event.url?.absoluteString ?? ""
         content.guests = (event.attendees ?? []).filter { !$0.isCurrentUser && $0.participantType != .room && $0.participantType != .resource }.map { person in
             let email = Guest.address(person.url.absoluteString.removingPercentEncoding ?? "")

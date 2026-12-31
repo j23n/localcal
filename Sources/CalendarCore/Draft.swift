@@ -55,7 +55,7 @@ public struct Draft: Sendable, Identifiable {
         self.line = line
         let today = Day(now, in: zone), typed = TypedText(line, today: today, dayFirst: isDayFirst)
         if !touched.contains(.title) { content.title = typed.title }
-        if !touched.contains(.place) { content.place = typed.place ?? "" }
+        if !touched.contains(.place) { (content.place, content.spot) = (typed.place ?? "", nil) }
         if !touched.contains(.rule) { content.rule = typed.rule }
         if !touched.contains(.when) {
             if typed.day == nil, typed.start == nil, !typed.isAllDay {
@@ -87,7 +87,7 @@ public struct Draft: Sendable, Identifiable {
     // MARK: Changing parts
 
     public mutating func set(title: String) { content.title = title; touched.insert(.title) }
-    public mutating func set(place: String) { content.place = place; touched.insert(.place) }
+    public mutating func set(place: String, at spot: Spot? = nil) { (content.place, content.spot) = (place, spot); touched.insert(.place) }
     public mutating func set(notes: String) { content.notes = notes }
     public mutating func set(link: String) { content.link = link }
     public mutating func set(calendar: String) { content.calendar = calendar }
@@ -225,7 +225,8 @@ public struct Draft: Sendable, Identifiable {
         take(\.calendar)
         take(\.title)
         take(\.when)
-        take(\.place)
+        // A spot is only right with its place.
+        if (content.place, content.spot) != (before.place, before.spot) { (result.place, result.spot) = (content.place, content.spot) }
         take(\.link)
         take(\.notes)
         take(\.alerts)

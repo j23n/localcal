@@ -324,7 +324,7 @@ public actor CalendarLibrary {
     private static func changing(_ known: Event, with entry: CalendarFile.Entry) -> [String: String?] {
         var edits: [String: String?] = [Field.sequence: String(max(entry.sequence, known.sequence))]
         guard let day = entry.onlyDays.first, entry.onlyDays.count == 1 else { return edits }
-        for key in [Field.when, Field.title, Field.place, Field.status, Field.fileNotes] {
+        for key in [Field.when, Field.title, Field.place, Field.spot, Field.status, Field.fileNotes] {
             if let value = entry.fields[key] { edits[Field.change(day, key)] = value }
         }
         return edits

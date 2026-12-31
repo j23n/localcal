@@ -93,7 +93,7 @@ extension CalendarFile {
 
     /// What this app writes itself. Everything else in an event's source goes
     /// along as it was.
-    private static let written: Set<String> = ["UID", "DTSTAMP", "SEQUENCE", "DTSTART", "DTEND", "DURATION", "SUMMARY", "LOCATION", "DESCRIPTION", "URL", "RRULE", "EXDATE", "RDATE",
+    private static let written: Set<String> = ["UID", "DTSTAMP", "SEQUENCE", "DTSTART", "DTEND", "DURATION", "SUMMARY", "LOCATION", "GEO", "X-APPLE-STRUCTURED-LOCATION", "DESCRIPTION", "URL", "RRULE", "EXDATE", "RDATE",
                                                "STATUS", "ORGANIZER", "ATTENDEE", "RECURRENCE-ID"]
 
     /// The event, and each day of it that differs.
@@ -130,6 +130,11 @@ extension CalendarFile {
         func add(_ name: String, _ text: String) { if let text = text.filled { part.lines.append(FileLine(name, FileLine.escaped(text))) } }
         add("SUMMARY", content.title)
         add("LOCATION", content.place)
+        if let spot = content.spot {
+            part.lines.append(FileLine("GEO", "\(spot.latitude);\(spot.longitude)"))
+            // Apple's calendar shows a map for this one only.
+            part.lines.append(FileLine("X-APPLE-STRUCTURED-LOCATION", "geo:" + spot.description, [("VALUE", ["URI"]), ("X-TITLE", [content.place])]))
+        }
         if let link = content.link.filled { part.lines.append(FileLine("URL", link)) }
         if !isPrivate { add("DESCRIPTION", [fileNotes, content.notes].compactMap(\.filled).joined(separator: "\n\n")) }
         if let sender {

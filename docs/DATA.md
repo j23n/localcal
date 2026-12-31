@@ -20,6 +20,7 @@ An empty text means that the person cleared it. A missing name means that nobody
 | Name | Value |
 | --- | --- |
 | `calendar`, `title`, `place`, `link` | Texts |
+| `spot` | Where `place` is on the map: latitude, comma, longitude, space, and the place it is for. It only counts while that is still the `place`, because another device can change the place alone |
 | `notes` | An Automerge text, which merges word by word. It starts with the change `notes-1`, which is the same bytes everywhere |
 | `when` | Start, length and time zone in one value, because half a change of each would be a time nobody chose |
 | `repeats` | An iCalendar `RRULE` |
@@ -49,5 +50,7 @@ An empty text means that the person cleared it. A missing name means that nobody
 The widgets read `glance-1.sealed` in the App Group, with the titles, places and times of two weeks. It's encrypted with a key in the Keychain that only the app and its widgets can read.
 
 People reads `events-1.sealed`, if the person shares their events with it ([PEOPLE.md](PEOPLE.md)). It has titles, places, times and guests, and no notes.
+
+While the person searches for a place, what they type goes to Apple Maps, with the area of an earlier event so that places near it come first. A map of a place loads from there too. Nothing else about the event goes along, and a place without a `spot` is never looked up.
 
 Spotlight's index has the title, place and time of what is coming, on the device only. Notifications and Live Activities hold the same. An exported file and an invitation are readable by whoever has them. An invitation leaves out the person's notes.

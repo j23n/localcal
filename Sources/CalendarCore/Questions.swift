@@ -36,7 +36,7 @@ public enum Question: Hashable, Sendable, Identifiable {
     /// What `kept` gets so that nothing of `other` is lost, once they're one.
     public static func joining(_ other: Event, into kept: Event) -> [String: String?] {
         var content = kept.content
-        if content.place.isEmpty { content.place = other.content.place }
+        if content.place.isEmpty { (content.place, content.spot) = (other.content.place, other.content.spot) }
         if content.link.isEmpty { content.link = other.content.link }
         let known = Set(content.guests.map(\.id)), names = Set(content.guests.map(\.name.folded))
         content.guests += other.content.guests.filter { !known.contains($0.id) && !names.contains($0.name.folded) }

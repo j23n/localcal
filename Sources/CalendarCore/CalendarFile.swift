@@ -160,6 +160,7 @@ public struct CalendarFile: Sendable {
         var fields: Fields = [Field.when: when.description]
         fields[Field.title] = part["SUMMARY"]?.text.filled
         fields[Field.place] = part["LOCATION"]?.text.filled
+        if let place = fields[Field.place], let spot = part["GEO"].flatMap({ Spot($0.value) }) ?? part["X-APPLE-STRUCTURED-LOCATION"].flatMap({ $0.value.hasPrefix("geo:") ? Spot($0.value.dropFirst(4)) : nil }) { fields[Field.spot] = spot.saved(for: place) }
         fields[Field.fileNotes] = part["DESCRIPTION"]?.text.filled
         fields[Field.link] = (part["URL"] ?? part["CONFERENCE"])?.value.filled
         fields[Field.repeats] = part["RRULE"]?.value.filled

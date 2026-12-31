@@ -97,6 +97,25 @@ struct FileTests {
         #expect(kept.contains("X-ROOM-CODE:42"))
     }
 
+    @Test func aPlaceKeepsItsSpotInAFile() throws {
+        func event(_ lines: String) throws -> Event { try imported(calendar("BEGIN:VEVENT\nUID:a@example.com\nDTSTART:20270302T120000Z\nSUMMARY:Lunch\n\(lines)\nEND:VEVENT")) }
+        let spot = Spot(latitude: 52.52, longitude: 13.405), place = "Café \"Linde\", 5 Main St"
+        #expect(try event("LOCATION:Lokal\nGEO:52.52;13.405").content.spot == spot)
+        let apple = try event("LOCATION:Lokal\nX-APPLE-STRUCTURED-LOCATION;VALUE=URI;X-TITLE=Lokal:geo:52.52,13.405")
+        #expect(apple.content.spot == spot)
+        #expect(try event("LOCATION:Lokal\nGEO:somewhere").content.spot == nil)
+        #expect(try event("GEO:52.52;13.405").content.spot == nil)
+        var content = apple.content
+        content.place = place
+        let written = try #require(try CalendarFile(CalendarFile.export([apple.applying(apple.edits(to: content))], name: "Days", now: moment("2027-01-01T00:00:00Z"))).entries.first?.content)
+        #expect(written.place == place)
+        #expect(written.spot == spot)
+        // The old place's spot doesn't stay behind.
+        content.spot = nil
+        let text = String(decoding: CalendarFile.export([apple.applying(apple.edits(to: content))], name: "Days", now: moment("2027-01-01T00:00:00Z")), as: UTF8.self)
+        #expect(!text.contains("geo:"))
+    }
+
     @Test func aFileKnowsItsTimeZones() throws {
         func start(_ line: String, _ zones: String = "") throws -> String {
             let event = try imported(calendar(zones + "BEGIN:VEVENT\nUID:1\nDTSTART\(line)\nEND:VEVENT"))

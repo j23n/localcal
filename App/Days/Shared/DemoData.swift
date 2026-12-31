@@ -69,9 +69,9 @@ enum DemoData {
 
     private static func when(_ date: String, _ hour: Double, _ hours: Double) -> When { .time(start: LocalTime(day: day(date), second: Int(hour * 3600)), length: Int(hours * 3600), zone: zone.identifier) }
 
-    private static func event(_ id: String, _ title: String, _ when: When, _ guests: [Guest] = [], place: String = "", rule: Rule? = nil, notes: String = "", alerts: Set<Int> = [30], calendar: String = Content.firstCalendar) -> Event {
+    private static func event(_ id: String, _ title: String, _ when: When, _ guests: [Guest] = [], place: String = "", rule: Rule? = nil, notes: String = "", alerts: Set<Int> = [30], calendar: String = Content.firstCalendar, spot: Spot? = nil) -> Event {
         var content = Content(title: title, when: when)
-        content.calendar = calendar
+        (content.calendar, content.spot) = (calendar, spot)
         (content.guests, content.place, content.rule, content.notes, content.alerts) = (guests, place, rule, notes, alerts)
         return Event.new(content, id: "event:" + id)
     }
@@ -85,7 +85,7 @@ enum DemoData {
         var asked = person("Owen")
         asked.asked = 0
         return [
-            event(lunch, "Lunch", when("2026-12-22", 12.5, 1), [person("Ines")], place: "Café Linde", notes: "Bring the contract."),
+            event(lunch, "Lunch", when("2026-12-22", 12.5, 1), [person("Ines")], place: "Café Linde", notes: "Bring the contract.", spot: Spot(latitude: 40.7359, longitude: -73.9911)),
             event("5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b921", "Coffee", when("2026-12-22", 15.5, 0.75), [hanna], place: "Harbor café"),
             event("5d0a2c1e-7f43-4b7e-9a51-3c8e6f20b922", "Train", when("2026-12-22", 18, 1.5), [person("Mara")], place: "Central station"),
             event(choir, "Choir", when("2026-12-02", 17, 1.5), place: "Town hall", rule: Rule(.weekly), alerts: [60], calendar: club.id),

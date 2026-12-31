@@ -7,6 +7,7 @@ struct Editor: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var picks: Picking?
+    @State private var picksPlace = false
     @State private var asksForScope = false
     @State private var isSaving = false
     @State private var line = ""
@@ -39,6 +40,7 @@ struct Editor: View {
                 }
             }
         }
+        .sheet(isPresented: $picksPlace) { PlacePicker(place: draft.content.place) { place, spot in draft.set(place: place, at: spot) } }
         .sheet(isPresented: $asksForScope) { ScopeQuestion(draft: draft) { scope in asksForScope = false; finish(scope) }.presentationDetents([.medium]) }
         .onAppear {
             line = draft.line
@@ -194,7 +196,7 @@ struct Editor: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle("Details")
             Card {
-                field("Place", "mappin.and.ellipse", Binding { draft.content.place } set: { draft.set(place: $0) })
+                place
                 field("Link", "link", Binding { draft.content.link } set: { draft.set(link: $0) })
                 HStack {
                     Text("Alert")
@@ -217,6 +219,21 @@ struct Editor: View {
                 TextField("Notes", text: Binding { draft.content.notes } set: { draft.set(notes: $0) }, axis: .vertical).lineLimit(3...).textFieldStyle(.plain).padding(.horizontal, 16).padding(.vertical, 12)
             }.font(.system(size: Theme.text)).foregroundStyle(Theme.ink)
         }
+    }
+
+    @ViewBuilder private var place: some View {
+        let text = draft.content.place.filled
+        HStack(spacing: 12) {
+            Button { picksPlace = true } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "mappin.and.ellipse").foregroundStyle(Theme.muted).frame(width: 22).accessibilityHidden(true)
+                    Text(text ?? "Place").foregroundStyle(text == nil ? Theme.muted : Theme.ink).multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                }.contentShape(.rect)
+            }.buttonStyle(.plain).accessibilityLabel(text.map { "Place, \($0)" } ?? "Add a place")
+            if text != nil { Button("Remove the place", systemImage: "xmark") { draft.set(place: "") }.labelStyle(.iconOnly).buttonStyle(.plain).font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.muted).frame(width: 32, height: Theme.touch).contentShape(.rect) }
+        }.row()
+        if let text, let spot = draft.content.spot { PlaceMap(place: text, spot: spot).padding(.horizontal, 16).padding(.bottom, 10) }
     }
 
     private var alertChoices: [Int] { AlertChoices.of(isAllDay: draft.isAllDay, with: draft.content.alerts) }

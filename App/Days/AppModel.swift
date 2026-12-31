@@ -324,6 +324,9 @@ final class AppModel {
         return directory.toSee(state.agenda, now: now, zone: zone, skipping: notNow)
     }
 
+    /// Where the latest event with a map is. Places near it are likelier.
+    var usualSpot: Spot? { state.agenda.shown.filter { $0.content.spot != nil }.max { ($0.content.when.day, $0.id) < ($1.content.when.day, $1.id) }?.content.spot }
+
     func skip(_ person: KnownPerson) { notNow.insert(person.id) }
 
     // MARK: Going places

@@ -72,9 +72,10 @@ struct EventPage: View {
                 HStack {
                     Label(place, systemImage: "mappin.and.ellipse").font(.system(size: Theme.text, weight: .medium)).textSelection(.enabled)
                     Spacer(minLength: 8)
-                    if let url = directions(place) { Button("Directions") { openURL(url) }.buttonStyle(.pill(.raised(hue))) }
+                    if let url = directions(content.spot?.description ?? place) { Button("Directions") { openURL(url) }.buttonStyle(.pill(.raised(hue))) }
                 }
             }
+            if let place = content.place.filled, let spot = content.spot { PlaceMap(place: place, spot: spot) }
             if let link = content.link.filled, let url = URL(string: link), ["https", "http"].contains(url.scheme?.lowercased() ?? "") {
                 Button(call(url) ?? "Open link", systemImage: call(url) == nil ? "link" : "video") { openURL(url) }.buttonStyle(.pill(.filled(hue), fills: true))
             }

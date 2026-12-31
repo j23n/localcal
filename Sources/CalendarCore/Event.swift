@@ -8,6 +8,8 @@ public typealias Fields = [String: String]
 /// so what one means never changes.
 public enum Field {
     public static let calendar = "calendar", title = "title", when = "when", place = "place", link = "link", notes = "notes", repeats = "repeats"
+    /// Where ``place`` is on the map, with the place that it's for.
+    public static let spot = "spot"
     /// The event in a file. ``source`` is all of it as it was.
     public static let uid = "uid", source = "source", fileNotes = "fileNotes"
     /// Which version of the event this is, as invitations count them.
@@ -30,7 +32,7 @@ public enum Field {
 
     /// Those that a single day of a series can have of its own.
     static func isForDay(_ key: String) -> Bool {
-        [title, when, place, link, notes, fileNotes, status].contains(key) || key.hasPrefix(guest) || key.hasPrefix(alert)
+        [title, when, place, spot, link, notes, fileNotes, status].contains(key) || key.hasPrefix(guest) || key.hasPrefix(alert)
     }
 
     /// Those that several devices can edit word by word.
@@ -43,6 +45,8 @@ public struct Content: Hashable, Sendable {
     public var title = ""
     public var when: When
     public var place = ""
+    /// Where the place is on the map, if that's known.
+    public var spot: Spot?
     public var link = ""
     public var notes = ""
     public var guests: [Guest] = []
@@ -62,6 +66,7 @@ public struct Content: Hashable, Sendable {
         calendar = fields[Field.calendar]?.filled ?? Self.firstCalendar
         title = fields[Field.title] ?? ""
         place = fields[Field.place] ?? ""
+        spot = fields[Field.spot].flatMap { [place] in Spot($0, for: place) }
         link = fields[Field.link] ?? ""
         notes = fields[Field.notes] ?? ""
         rule = fields[Field.repeats].flatMap { Rule($0) }
@@ -82,6 +87,7 @@ public struct Content: Hashable, Sendable {
     var fields: Fields {
         var fields: Fields = [Field.calendar: calendar, Field.title: title, Field.when: when.description, Field.place: place, Field.link: link, Field.notes: notes]
         fields[Field.repeats] = rule?.text()
+        fields[Field.spot] = spot?.saved(for: place)
         for minutes in alerts { fields[Field.alert(minutes)] = "1" }
         for guest in guests {
             let key = Field.guest + guest.id + "."

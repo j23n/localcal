@@ -35,7 +35,7 @@ A local-first calendar for iPhone, iPad and Mac. The README says what it does, [
 - **The app ID given to `CalendarLibrary` never changes** once anyone has synced, and neither do the names in docs/DATA.md or the bytes of `Genesis("notes-1")`. A change to what is stored has to open what earlier versions wrote.
 - **SyncKit is pinned by commit,** the same one in all j23n apps. Never change SyncKit from here.
 - Events are in SyncKit only. The app never copies them into Apple's calendar, and never copies another calendar's events into the library.
-- Nothing goes to anyone unless the person sends it from their own mail app.
+- Nothing goes to anyone unless the person sends it from their own mail app. The one exception is Apple Maps: it gets what is typed in the search for a place, the area to search in, and the spot of a map that shows.
 - A name that fits several people is a question, never a guess. So are two times for one event.
 - A file never changes what the person wrote themselves, except for the time of an event that came from a file.
 - Nothing personal on the disk in the clear, in logs, in tests or in pictures. Made-up people only.

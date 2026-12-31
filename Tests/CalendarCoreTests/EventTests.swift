@@ -24,6 +24,26 @@ struct EventTests {
         #expect(event.outdatedGuests.isEmpty)
     }
 
+    @Test func aSpotGoesWithItsPlace() {
+        let spot = Spot(latitude: 52.5200066, longitude: -13.404954)
+        var content = Content(title: "Lunch", when: when("2027-03-02T12:00/PT1H/Europe/Berlin"))
+        (content.place, content.spot, content.rule) = ("Café Linde, 5 Main St", spot, Rule(.weekly))
+        let event = Event.new(content)
+        #expect(event.own[Field.spot] == "52.52001,-13.40495 Café Linde, 5 Main St")
+        #expect(event.content == content)
+        // An older version of the app changes only the place.
+        #expect(event.applying([Field.place: "Lokal"]).content.spot == nil)
+        // One day is somewhere else, without a map.
+        var draft = Draft(editing: event, on: day("2027-03-09"), zone: berlin)
+        draft.set(place: "Lokal")
+        let changed = event.applying(draft.changes(.one).edits[event.id]!)
+        #expect(changed.content(on: day("2027-03-09")).place == "Lokal")
+        #expect(changed.content(on: day("2027-03-09")).spot == nil)
+        #expect(changed.content(on: day("2027-03-16")).spot == spot)
+        #expect(Spot(latitude: 91, longitude: 0) == nil)
+        #expect(Spot(latitude: .nan, longitude: 0) == nil)
+    }
+
     @Test func onlyWhatChangedIsWritten() {
         let event = Event.new(Content(title: "Dinner", when: when("2027-03-02T19:00/PT2H/Europe/Berlin")))
         var content = event.content
