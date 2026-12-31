@@ -67,7 +67,7 @@ struct SettingsPage: View {
     }
 
     @ViewBuilder private var questions: some View {
-        if !model.questions.isEmpty { Section { Button("\(Phrases.count(model.questions.count, "event")) to review") { model.sheet = .questions } } }
+        if model.conflicts > 0 { Section { Button("\(Phrases.count(model.conflicts, "event")) to review") { model.sheet = .questions } } }
     }
 
     // MARK: Parts

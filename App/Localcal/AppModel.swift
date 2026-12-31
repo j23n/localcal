@@ -49,7 +49,9 @@ final class AppModel {
     var opening = Opening.loading
     private(set) var state = LibraryState()
     private(set) var directory = Directory()
-    private(set) var questions: [Question] = [] { didSet { syncModel.appQuestions = questions.count } }
+    private(set) var questions: [Question] = [] { didSet { syncModel.appQuestions = conflicts } }
+    /// Those that sync brought up. An event that was typed twice isn't one.
+    var conflicts: Int { questions.count { if case .time = $0 { true } else { false } } }
     var day: Day
     var sheet: Sheet?
     var isImporting = false

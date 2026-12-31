@@ -54,8 +54,8 @@ struct RootView: View {
         TabView(selection: $tab) {
             Tab("Day", systemImage: "sun.max", value: Tabs.day) { DayPage() }
             Tab("Month", systemImage: "calendar", value: Tabs.month) { MonthPage() }
-            // iOS shows the tab for searching apart from the others, where the
-            // thumb is.
+            // iOS 26 shows the tab for searching apart from the others, where the
+            // thumb is. iOS 27 has it in the same bar.
             Tab("New Event", systemImage: "plus", value: Tabs.new, role: .search) { Theme.page.ignoresSafeArea() }
         }
         .tint(Theme.accent)
