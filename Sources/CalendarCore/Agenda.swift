@@ -55,8 +55,11 @@ public struct Agenda: Sendable {
     public let events: [String: Event]
     private let single: [Event]
     private let series: [Event]
+    /// The person's own email address, which tells which guest of an invitation they are.
+    private let me: String?
 
-    public init(_ events: [Event]) {
+    public init(_ events: [Event], me: String? = nil) {
+        self.me = me.flatMap(Guest.address)
         // One that was joined into another shows as that one, as long as it's there.
         let ids = Set(events.map(\.id)), byID = Dictionary(events.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let shown = events.filter { event in
@@ -76,14 +79,14 @@ public struct Agenda: Sendable {
         var result: [Occurrence] = []
         for event in single where !hidden.contains(event.content.calendar) {
             let first = event.content.when.day
-            guard first <= range.upperBound + 2, let occurrence = Self.occurrence(of: event, on: first, zone: zone), occurrence.days.overlaps(range) else { continue }
+            guard first <= range.upperBound + 2, let occurrence = occurrence(of: event, on: first, zone: zone), occurrence.days.overlaps(range) else { continue }
             result.append(occurrence)
         }
-        for event in series where !hidden.contains(event.content.calendar) { result += Self.occurrences(of: event, in: range, zone: zone) }
+        for event in series where !hidden.contains(event.content.calendar) { result += occurrences(of: event, in: range, zone: zone) }
         return result.sorted(by: Occurrence.isEarlier)
     }
 
-    public static func occurrences(of event: Event, in range: ClosedRange<Day>, zone: TimeZone) -> [Occurrence] {
+    public func occurrences(of event: Event, in range: ClosedRange<Day>, zone: TimeZone) -> [Occurrence] {
         // Another time zone may have it a day earlier or later.
         let length: Int = switch event.content.when { case let .time(_, length, _): length / 86400 + 1; case let .allDay(_, days): days }
         var days = event.days(in: (range.lowerBound - length - 1)...(range.upperBound + 2))
@@ -94,12 +97,26 @@ public struct Agenda: Sendable {
     }
 
     /// `nil` once the series doesn't have that day.
-    public static func occurrence(of event: Event, on day: Day, zone: TimeZone) -> Occurrence? {
+    public func occurrence(of event: Event, on day: Day, zone: TimeZone) -> Occurrence? {
         guard event.isRepeating ? event.has(day) : event.content.when.day == day else { return nil }
-        var occurrence = Occurrence(origin: .own(event: event.id, day: day), content: event.isRepeating ? event.content(on: day) : event.content, isRepeating: event.isRepeating, in: zone)
+        var occurrence = Occurrence(origin: .own(event: event.id, day: day), content: seen(event.isRepeating ? event.content(on: day) : event.content, organizer: event.organizer), isRepeating: event.isRepeating, in: zone)
         occurrence.isCancelled = event.isCancelled(on: day)
         occurrence.myAnswer = event.myAnswer
         return occurrence
+    }
+
+    /// An invitation as the person sees it: with whoever invited them, and without
+    /// themselves.
+    private func seen(_ content: Content, organizer: Guest?) -> Content {
+        guard var organizer, organizer.email != me || me == nil else { return content }
+        // Nobody can say who it is in someone else's event.
+        organizer.person = Guest.nobody
+        var others = content.guests.filter { $0.email != organizer.email && (me == nil || $0.email != me) }
+        // The only one who was invited is whoever has the invitation.
+        if me == nil, others.count == 1 { others = [] }
+        var result = content
+        result.guests = [organizer] + others
+        return result
     }
 
     /// The next time someone is at something, from a moment on.

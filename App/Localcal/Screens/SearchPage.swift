@@ -22,7 +22,7 @@ struct SearchPage: View {
     }
 
     @ViewBuilder private func section(_ title: String, _ events: [(Event, Day)]) -> some View {
-        let shown = events.prefix(80).compactMap { Agenda.occurrence(of: $0.0, on: $0.1, zone: model.zone) }
+        let shown = events.prefix(80).compactMap { model.state.agenda.occurrence(of: $0.0, on: $0.1, zone: model.zone) }
         if !shown.isEmpty {
             SectionTitle(title)
             Card { ForEach(shown) { EventRow(occurrence: $0, saysDay: true) } }

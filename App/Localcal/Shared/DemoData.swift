@@ -102,7 +102,7 @@ enum DemoData {
     }
 
     private static func show(_ name: String, in model: AppModel) {
-        func occurrence(_ id: String, _ date: String) -> Occurrence? { model.state.agenda.events["event:" + id].flatMap { Agenda.occurrence(of: $0, on: day(date), zone: zone) } }
+        func occurrence(_ id: String, _ date: String) -> Occurrence? { model.state.agenda.events["event:" + id].flatMap { model.state.agenda.occurrence(of: $0, on: day(date), zone: zone) } }
         func draft(_ id: String, _ date: String) -> Draft? { model.state.agenda.events["event:" + id].map { Draft(editing: $0, on: day(date), zone: zone) } }
         switch name {
         case "event": model.sheet = occurrence(lunch, "2026-12-22").map { .event($0) }

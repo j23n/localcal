@@ -126,6 +126,20 @@ struct EventTests {
         #expect(places[4].end == 1440)
     }
 
+    @Test func anInvitationIsWithWhoeverSentIt() {
+        func names(_ guests: [String], me: String?) -> [String]? {
+            var own = [Field.title: "Garden plans", Field.when: "2027-03-02T19:00/PT2H/Europe/Berlin", Field.organizerName: "Mara", Field.organizerEmail: "mara@example.com"]
+            for name in guests { (own["guest.\(name).name"], own["guest.\(name).email"]) = (name, "\(name.lowercased())@example.com") }
+            let event = Event(id: "event:garden", own: own)!
+            return Agenda([event], me: me).occurrence(of: event, on: day("2027-03-02"), zone: berlin)?.content.guests.map(\.name)
+        }
+        #expect(names(["Sam", "Owen", "Mara"], me: "Sam@example.com") == ["Mara", "Owen"])
+        #expect(names(["Sam"], me: nil) == ["Mara"])
+        #expect(names(["Owen", "Sam"], me: nil)?.count == 3)
+        // The person's own invitation, imported again.
+        #expect(names(["Sam"], me: "mara@example.com") == ["Sam"])
+    }
+
     @Test func aDayShowsWhatIsNext() {
         let agenda = Agenda([Event(id: "event:film", own: [Field.when: "2027-03-02T19:00/PT2H/Europe/Berlin"])!])
         let today = day("2027-03-02"), places = DayLayout.places(agenda.occurrences(in: today...today, zone: berlin), on: today, zone: berlin)

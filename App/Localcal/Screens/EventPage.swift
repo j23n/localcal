@@ -20,7 +20,7 @@ struct EventPage: View {
 
     /// As it is now, also after it was edited.
     private var occurrence: Occurrence {
-        guard let event, let day = opened.day, let now = Agenda.occurrence(of: event, on: day, zone: model.zone) else { return opened }
+        guard let event, let day = opened.day, let now = model.state.agenda.occurrence(of: event, on: day, zone: model.zone) else { return opened }
         return now
     }
 
@@ -234,7 +234,7 @@ extension Phrases {
 
 extension OutgoingMail {
     static func answer(_ answer: Guest.Answer, to event: Event, on day: Day? = nil, organizer: String, from sender: CalendarFile.Sender, now: Date) -> OutgoingMail {
-        let title = Phrases.title(event.content), text = switch answer { case .yes: "Yes, I’m coming."; case .maybe: "Maybe. I’ll let you know."; case .no: "Sorry, I can’t come." }
+        let title = event.content.title.filled ?? "Event", text = switch answer { case .yes: "Yes, I’m coming."; case .maybe: "Maybe. I’ll let you know."; case .no: "Sorry, I can’t come." }
         return OutgoingMail(to: [organizer], subject: "\(answer.label): \(title)", text: "\(text)\n\n\(sender.name)", fileName: OutgoingMail.fileName(title), file: CalendarFile.reply(to: event, on: day, answer, from: sender, now: now))
     }
 }

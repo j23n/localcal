@@ -135,7 +135,7 @@ public actor CalendarLibrary {
 
     public var state: LibraryState {
         var state = LibraryState()
-        state.agenda = Agenda(Array(events.values))
+        state.agenda = Agenda(Array(events.values), me: preferences.email)
         var all = calendars
         if all[CalendarInfo.first.id] == nil { all[CalendarInfo.first.id] = .first }
         // The first calendar leads, so that something always does.
