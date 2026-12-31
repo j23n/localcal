@@ -267,8 +267,9 @@ private struct GuestInfo: View {
     private func detail(_ person: KnownPerson?, _ candidates: [KnownPerson]) -> String? {
         if event != nil, !candidates.isEmpty { return "You know \(candidates.count)" }
         guard let person else { return guest.email }
-        let birthday = person.birthday.map { "birthday on \(Phrases.months[$0.month - 1]) \($0.day)" }
-        return [person.circle ?? person.detail, birthday].compactMap(\.self).joined(separator: ", ").filled ?? guest.email
+        let known = person.circle ?? person.detail
+        let birthday = person.birthday.map { "\(known == nil ? "Birthday" : "birthday") on \(Phrases.months[$0.month - 1]) \($0.day)" }
+        return [known, birthday].compactMap(\.self).joined(separator: ", ").filled ?? guest.email
     }
 
     /// People opens this (docs/PEOPLE.md). iOS has an app of its own for `people:`.

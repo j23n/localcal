@@ -126,7 +126,7 @@ struct SettingsPage: View {
             SectionTitle("People")
             Card {
                 switch (model.people.source, model.people.permission) {
-                case (.people, _): TwoLines(title: "Connected to People", detail: "\(model.people.people.count) people").row()
+                case (.people, _): TwoLines(title: "Connected to People", detail: model.people.people.count == 1 ? "1 person" : "\(model.people.people.count) people").row()
                 case (_, .notAsked): LinkRow(title: "Use your contacts", detail: "Finds whom you mean, and shows birthdays") { Task { await model.people.ask() } }
                 case (_, .allowed): TwoLines(title: "Uses your contacts", detail: "\(model.people.people.count) people. Days never changes them").row()
                 case (_, .denied): systemSettings("Contacts are turned off", "Allow them in the system’s settings", pane: "Privacy_Contacts")
