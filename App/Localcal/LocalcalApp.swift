@@ -46,7 +46,7 @@ final class Launch {
     private(set) var problem: (any Error)?
 
     private init() {
-        NewEventIntent.open = { [weak self] in self?.model?.newEvent() }
+        NewEventIntent.open = { [weak self] in if let url = AppLink.new { self?.model?.open(url) } }
         open()
     }
 

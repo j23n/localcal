@@ -55,7 +55,9 @@ final class AppModel {
     var day: Day { didSet { saved = nil } }
     /// The event that was just saved, for the day to show.
     private(set) var saved: Occurrence.ID?
-    var sheet: Sheet?
+    var sheet: Sheet? { didSet { if sheet == nil, waiting != nil { showWaiting() } } }
+    /// What came from outside while the person was writing. It shows once they're done.
+    private var waiting: Sheet?
     var isImporting = false
     var undo: Undo?
     /// Set when something fails, and shown as an alert.
@@ -305,11 +307,25 @@ final class AppModel {
         sheet = .draft(draft)
     }
 
+    private var isWriting: Bool { if case .draft = sheet { true } else { false } }
+
+    private func show(_ new: Sheet) { if isWriting { waiting = new } else { sheet = new } }
+
+    private func showWaiting() {
+        Task {
+            // The one before closes first, and may lead to an invite.
+            try? await Task.sleep(for: .seconds(1))
+            guard sheet == nil, let next = waiting else { return }
+            waiting = nil
+            sheet = next
+        }
+    }
+
     func open(_ url: URL) {
         if url.isFileURL { return read(url) }
         switch AppLink.read(url) {
-        case .new: newEvent()
-        case let .day(text): if let day = Day(text) { self.day = day; sheet = nil }
+        case .new: if !isWriting { newEvent() }
+        case let .day(text): if let day = Day(text) { self.day = day; if !isWriting { sheet = nil } }
         case let .event(id): open(event: id)
         case nil: break
         }
@@ -327,11 +343,11 @@ final class AppModel {
         }
     }
 
-    func open(_ event: Event, on day: Day) { if let occurrence = Agenda.occurrence(of: event, on: day, zone: zone) { open(occurrence) } }
+    func open(_ event: Event, on day: Day) { if let occurrence = state.agenda.occurrence(of: event, on: day, zone: zone) { open(occurrence) } }
 
     func open(_ occurrence: Occurrence) {
         if !occurrence.days.contains(day) { day = occurrence.days.lowerBound }
-        sheet = .event(occurrence)
+        show(.event(occurrence))
     }
 
     // MARK: Changing
@@ -446,7 +462,7 @@ final class AppModel {
                 defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
                 let file = try await Task.detached { try CalendarFile(Data(contentsOf: url)) }.value
                 while opening == .loading { try? await Task.sleep(for: .milliseconds(50)) }
-                sheet = .file(await opened(file, name: url.lastPathComponent))
+                show(.file(await opened(file, name: url.lastPathComponent)))
                 // Mail and Messages leave a copy in the app's own folder.
                 if url.path.contains("/Documents/Inbox/") { try? FileManager.default.removeItem(at: url) }
             } catch { fail(error) }
