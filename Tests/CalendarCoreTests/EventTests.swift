@@ -126,6 +126,16 @@ struct EventTests {
         #expect(places[4].end == 1440)
     }
 
+    @Test func aDayShowsWhatIsNext() {
+        let agenda = Agenda([Event(id: "event:film", own: [Field.when: "2027-03-02T19:00/PT2H/Europe/Berlin"])!])
+        let today = day("2027-03-02"), places = DayLayout.places(agenda.occurrences(in: today...today, zone: berlin), on: today, zone: berlin)
+        #expect(DayLayout.top(places, now: nil) == 1110)
+        #expect(DayLayout.top(places, now: 480) == 420)
+        #expect(DayLayout.top(places, now: 480, saved: places.first?.occurrence.id) == 1110)
+        #expect(DayLayout.top([], now: nil) == 510)
+        #expect(DayLayout.top([], now: 20) == 0)
+    }
+
     @Test func aWholeDayDoesNotGoBeforeEarlierDays() {
         func event(_ id: String, _ when: String) -> Event { Event(id: "event:" + id, own: [Field.when: when])! }
         let agenda = Agenda([event("whole", "2027-03-04/P1D"), event("late", "2027-03-04T09:00/PT1H/Europe/Berlin"), event("early", "2027-03-02T09:00/PT1H/Europe/Berlin")])

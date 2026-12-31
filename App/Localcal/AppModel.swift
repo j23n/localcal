@@ -52,7 +52,9 @@ final class AppModel {
     private(set) var questions: [Question] = [] { didSet { syncModel.appQuestions = conflicts } }
     /// Those that sync brought up. An event that was typed twice isn't one.
     var conflicts: Int { questions.count { if case .time = $0 { true } else { false } } }
-    var day: Day
+    var day: Day { didSet { saved = nil } }
+    /// The event that was just saved, for the day to show.
+    private(set) var saved: Occurrence.ID?
     var sheet: Sheet?
     var isImporting = false
     var undo: Undo?
@@ -364,6 +366,7 @@ final class AppModel {
         let changes = draft.changes(scope)
         guard await perform({ try await library.save(new: changes.new, edits: changes.edits, from: [draft.original].compactMap(\.self)) }) else { return }
         if !draft.content.when.days(in: zone).contains(day) { day = draft.content.when.days(in: zone).lowerBound }
+        saved = occurrences(on: day).first { $0.event == changes.event }?.id
         // The sheet of the editor closes first.
         sheet = nil
         guard draft.invites else { return }

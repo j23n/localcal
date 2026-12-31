@@ -169,12 +169,11 @@ private struct DayTimeline: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0; scroll() }
         .onChange(of: model.day) { scroll() }
         .onChange(of: model.opening) { scroll() }
+        .onChange(of: model.saved) { scroll() }
     }
 
-    /// Shows what comes next today, and the first event on another day.
     private func scroll() {
-        let first = places.first?.start ?? 9 * 60
-        let from = model.day == model.today ? Double(LocalTime(model.now, in: model.zone).second) / 60 - 60 : min(first, 12 * 60) - 30
+        let from = DayLayout.top(places, now: model.day == model.today ? nowMinute : nil, saved: model.saved)
         position.scrollTo(y: min(max(0, y(from)), max(0, hour * 24 + 100 - height)))
     }
 

@@ -159,4 +159,10 @@ public enum DayLayout {
         close()
         return result
     }
+
+    /// The minute that the day shows first: at an event that was just saved, an hour before now, or at the first event.
+    public static func top(_ places: [Place], now: Double?, saved: Occurrence.ID? = nil) -> Double {
+        let start = places.first { $0.occurrence.id == saved }?.start ?? now.map { $0 - 30 } ?? places.first?.start ?? 540
+        return max(0, start - 30)
+    }
 }
