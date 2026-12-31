@@ -110,7 +110,7 @@ struct Editor: View {
                 Button("Every 2 weeks") { set(Rule(.weekly, every: 2)) }
                 Button("Every month") { set(Rule(.monthly)) }
                 Button("Every year") { set(Rule(.yearly)) }
-            } label: { MenuLabel(rule.map { model.phrases.rule($0, from: start) } ?? "Never") }
+            } label: { MenuLabel(rule.map { model.phrases.rule($0, from: start) } ?? "Never") }.menuIndicator(.hidden)
         }.row()
         if let rule {
             Stepper(rule.interval == 1 ? "Every \(rule.frequency.unit)" : "Every \(rule.interval) \(rule.frequency.unit)s", value: Binding { rule.interval } set: { var new = rule; new.interval = $0; draft.set(rule: new) }, in: 1...99).row()
@@ -204,13 +204,13 @@ struct Editor: View {
                                 draft.set(alerts: isOn ? draft.content.alerts.union([minutes]) : draft.content.alerts.subtracting([minutes]))
                             })
                         }
-                    } label: { MenuLabel(draft.content.alerts.isEmpty ? "None" : draft.content.alerts.sorted().map { Phrases.alert($0, isAllDay: draft.isAllDay) }.joined(separator: ", ")) }
+                    } label: { MenuLabel(draft.content.alerts.isEmpty ? "None" : draft.content.alerts.sorted().map { Phrases.alert($0, isAllDay: draft.isAllDay) }.joined(separator: ", ")) }.menuIndicator(.hidden)
                 }.row()
                 if model.state.calendars.count > 1 {
                     HStack {
                         Text("Calendar")
                         Spacer(minLength: 12)
-                        Menu { ForEach(model.state.calendars) { calendar in Button(calendar.name) { draft.set(calendar: calendar.id) } } } label: { MenuLabel(model.state.calendar(draft.content.calendar).name) }
+                        Menu { ForEach(model.state.calendars) { calendar in Button(calendar.name) { draft.set(calendar: calendar.id) } } } label: { MenuLabel(model.state.calendar(draft.content.calendar).name) }.menuIndicator(.hidden)
                     }.row()
                 }
                 TextField("Notes", text: Binding { draft.content.notes } set: { draft.set(notes: $0) }, axis: .vertical).lineLimit(3...).textFieldStyle(.plain).padding(.horizontal, 16).padding(.vertical, 12)
