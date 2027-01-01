@@ -20,7 +20,7 @@ struct PlacePicker: View {
                 TextField("Name or address", text: $query).textFieldStyle(.plain).autocorrectionDisabled().focused($isTyping).onSubmit { chooseText() }
             }.font(.system(size: Theme.text)).padding(.horizontal, 14).frame(minHeight: 44).background(Theme.card, in: .capsule).padding(.top, 8)
             if let text = query.filled {
-                Card { LinkRow(title: "Use “\(text)”", detail: "Without a map") { chooseText() } }.padding(.top, 14)
+                Card { LinkRow(title: "Use “\(text)”", detail: text == place ? nil : "Without a map") { chooseText() } }.padding(.top, 14)
             }
             if !search.found.isEmpty {
                 Card {
