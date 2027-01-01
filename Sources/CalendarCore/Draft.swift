@@ -271,7 +271,7 @@ extension Guest {
 extension Directory {
     /// The people a guest could be, when that's a question.
     public func candidates(for guest: Guest) -> [KnownPerson] {
-        guard guest.person == nil, person(for: guest) == nil, case let .several(people) = match(guest.name) else { return [] }
+        guard guest.person == nil || isFromContacts(guest), person(for: guest) == nil, case let .several(people) = match(guest.name) else { return [] }
         return people
     }
 }

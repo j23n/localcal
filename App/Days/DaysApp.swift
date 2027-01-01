@@ -124,6 +124,8 @@ extension AppDelegate: UIApplicationDelegate {
 #else
 extension AppDelegate: NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) { UNUserNotificationCenter.current().delegate = self }
+    /// When the person comes back from People. The scene's phase may not change then.
+    func applicationDidBecomeActive(_ notification: Notification) { Task { await Launch.shared.model?.people.refresh() } }
     func application(_ application: NSApplication, didReceiveRemoteNotification info: [String: Any]) { Task { await Launch.shared.model?.syncAfterPush() } }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 }

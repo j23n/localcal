@@ -29,6 +29,9 @@ public struct KnownPerson: Hashable, Sendable, Identifiable, Codable {
         (self.circle, self.lastContact, self.dueSince, self.note, self.photo) = (circle, lastContact, dueSince, note, photo)
     }
 
+    /// What the ID of someone from Contacts starts with.
+    public static let contactPrefix = "contact:"
+
     public var guest: Guest { Guest(name: name, email: emails.first, person: id) }
     public var firstName: String { nickname ?? name.split(separator: " ").first.map(String.init) ?? name }
 }
@@ -56,12 +59,15 @@ public struct Directory: Sendable {
     public let people: [KnownPerson]
     private let byID: [String: KnownPerson]
     private let byEmail: [String: String]
+    /// Without the names that several people have.
+    private let byName: [String: String]
     private let met: [String: Int]
 
     public init(_ people: [KnownPerson] = [], source: Source = .none, events: [Event] = []) {
         (self.source, self.people) = (source, people)
         byID = Dictionary(people.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         byEmail = Dictionary(people.flatMap { person in person.emails.compactMap(Guest.address).map { ($0, person.id) } }, uniquingKeysWith: { a, _ in a })
+        byName = Dictionary(grouping: people) { $0.name.folded }.compactMapValues { $0.count == 1 ? $0[0].id : nil }
         var met: [String: Int] = [:]
         for event in events { for guest in event.content.guests { if let person = guest.person ?? guest.email.flatMap({ [byEmail] in byEmail[$0] }) { met[person, default: 0] += event.isRepeating ? 5 : 1 } } }
         self.met = met
@@ -69,11 +75,17 @@ public struct Directory: Sendable {
 
     public subscript(_ id: String) -> KnownPerson? { byID[id] }
 
-    /// Who a guest is, by the link that the person made or by the address.
+    /// Who a guest is, by the link that the person made or by the address. Someone
+    /// who was picked from Contacts is found in People by their whole name, if
+    /// only one person there has it.
     public func person(for guest: Guest) -> KnownPerson? {
         if let id = guest.person, let person = byID[id] { return person }
-        return guest.email.flatMap { byEmail[$0] }.flatMap { byID[$0] }
+        if let person = guest.email.flatMap({ byEmail[$0] }).flatMap({ byID[$0] }) { return person }
+        return isFromContacts(guest) ? byName[guest.name.folded].flatMap { byID[$0] } : nil
     }
+
+    /// Whether they were picked from Contacts before People was there.
+    func isFromContacts(_ guest: Guest) -> Bool { source == .people && guest.person?.hasPrefix(KnownPerson.contactPrefix) == true }
 
     /// The people a typed text can mean, the likeliest first. Each word starts a
     /// word of their name, nickname, detail or address.

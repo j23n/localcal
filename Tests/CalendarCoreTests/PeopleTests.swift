@@ -123,4 +123,20 @@ struct PeopleTests {
         #expect(Phrases.alert(15) == "15 min before")
         #expect(Phrases.alert(1440, isAllDay: true) == "1 day before, 9:00")
     }
+
+    @Test func someoneFromContactsIsFoundInPeople() {
+        let known = [KnownPerson(id: "person:1", name: "Mara Lind", emails: ["mara@example.com"]), KnownPerson(id: "person:2", name: "Jonas Falk"), KnownPerson(id: "person:3", name: "Elise Roth"), KnownPerson(id: "person:4", name: "Elise Roth")]
+        let directory = Directory(known, source: .people)
+        #expect(directory.person(for: Guest(name: "M. Lind", email: "mara@example.com", person: "contact:1"))?.id == "person:1")
+        #expect(directory.person(for: Guest(name: "Jonas Falk", person: "contact:2"))?.id == "person:2")
+        // Two have the name, so it's a question.
+        let elise = Guest(name: "Elise Roth", person: "contact:3")
+        #expect(directory.person(for: elise) == nil)
+        #expect(directory.candidates(for: elise).count == 2)
+        // A name alone can be anyone, and so can someone who left People.
+        #expect(directory.person(for: Guest(name: "Jonas Falk")) == nil)
+        #expect(directory.person(for: Guest(name: "Jonas Falk", person: "person:9")) == nil)
+        #expect(directory.person(for: Guest(name: "Jonas Falk", person: Guest.nobody)) == nil)
+        #expect(Directory(known, source: .contacts).person(for: Guest(name: "Jonas Falk", person: "contact:2")) == nil)
+    }
 }
