@@ -20,6 +20,13 @@ public struct Guest: Hashable, Sendable, Identifiable {
         self.init(id: Self.id(name: name, email: email, person: person), name: name, email: email, person: person, answer: answer, asked: asked)
     }
 
+    /// A name, an address, or a name with an address after it.
+    init(typed text: String) {
+        let words = text.split(separator: " ")
+        guard let last = words.last, let email = Self.address(String(last)) else { self.init(name: text); return }
+        self.init(name: words.dropLast().joined(separator: " ").filled ?? email, email: email)
+    }
+
     init(id: String, name: String, email: String?, person: String?, answer: Answer?, asked: Int?) {
         (self.id, self.name, self.email, self.person, self.answer, self.asked) = (id, name, email, person, answer, asked)
     }

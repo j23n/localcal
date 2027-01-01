@@ -3,7 +3,7 @@ import Foundation
 /// What a line such as "Dinner with Hanna Thu 7pm at Lokal" says.
 public struct TypedText: Hashable, Sendable {
     public var title = ""
-    /// Names as they were typed.
+    /// Names as they were typed. Each can end with an email address, or be one.
     public var names: [String] = []
     public var place: String?
     public var day: Day?
@@ -55,13 +55,22 @@ private struct Reader {
 
     init(_ text: String, today: Day, dayFirst: Bool) {
         (self.today, self.dayFirst) = (today, dayFirst)
-        let spaced = text.replacing("–", with: "-").replacing("—", with: "-").replacing("@", with: " @ ")
-        words = spaced.split(whereSeparator: \.isWhitespace).map { word in
-            let plain = word.trimmingCharacters(in: CharacterSet(charactersIn: ",;!?()\"“”"))
+        let spaced = text.replacing("–", with: "-").replacing("—", with: "-").split(whereSeparator: \.isWhitespace).flatMap { word -> [Substring] in
+            guard word.contains("@") else { return [word] }
+            // An @ inside an address isn't "at".
+            return word.replacing(",", with: ", ").replacing(";", with: "; ").split(separator: " ").flatMap { part in
+                Self.address(String(part)) != nil ? [part] : part.replacing("@", with: " @ ").split(separator: " ")
+            }
+        }
+        words = spaced.map { word in
+            let plain = Self.address(String(word)) ?? word.trimmingCharacters(in: CharacterSet(charactersIn: ",;!?()\"“”"))
             let bare = plain.hasSuffix(".") && plain.contains(where: \.isLetter) ? String(plain.dropLast()) : plain
             return Word(typed: String(word), plain: bare, low: bare.lowercased(), endsList: false)
         }
     }
+
+    /// The email address that a word is, without what is around it.
+    static func address(_ word: String) -> String? { word.contains("@") ? Guest.address(word.trimmingCharacters(in: CharacterSet(charactersIn: ",;.!?()<>\"“”"))) : nil }
 
     // MARK: Words
 
@@ -364,6 +373,11 @@ private struct Reader {
             if word.isUsed {
                 // What comes after a day or a time isn't the place any more.
                 if part != .title, index + 1 < words.count, !words[index + 1].isUsed, !["with", "at", "@", "and"].contains(low(index + 1)) { part = .title }
+                continue
+            }
+            // An address is a guest wherever it is. It ends a name before it.
+            if let address = Self.address(word.plain) {
+                if part == .names, !names.isEmpty { names[names.count - 1].append(address); names.append([]) } else { names.append([address]) }
                 continue
             }
             switch word.low {

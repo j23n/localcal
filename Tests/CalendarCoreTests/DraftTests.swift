@@ -34,6 +34,14 @@ struct DraftTests {
         #expect(!new().canSave)
     }
 
+    @Test func anAddressIsAGuest() {
+        let draft = typing("Lunch with hanna@example.com, Mara mara@example.com and jonas@example.com at Lokal")
+        #expect(draft.content.guests.map(\.name) == ["Hanna Weber", "Mara", "jonas@example.com"])
+        #expect(draft.content.guests.map(\.email) == ["hanna@example.com", "mara@example.com", "jonas@example.com"])
+        #expect(draft.content.guests.map(\.person) == ["person:1", nil, nil])
+        #expect(draft.content.place == "Lokal")
+    }
+
     @Test func aNameCanStayAName() {
         var draft = typing("Dinner with Hanna")
         draft.choose(nil, for: draft.content.guests[0])

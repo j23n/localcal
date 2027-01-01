@@ -72,9 +72,12 @@ public struct Draft: Sendable, Identifiable {
         if !touched.contains(.guests) {
             var ids: Set<String> = []
             content.guests = typed.names.map { name in
-                if let guest = chosen[name.folded] { return guest }
+                let guest = Guest(typed: name)
+                if let guest = chosen[guest.name.folded] { return guest }
+                // An address says more than the name beside it.
+                if guest.email != nil { return directory.person(for: guest).map { guest.being($0) } ?? guest }
                 if case let .one(person) = directory.match(name) { return person.guest }
-                return Guest(name: name)
+                return guest
             }.filter { ids.insert($0.id).inserted }
         }
     }
