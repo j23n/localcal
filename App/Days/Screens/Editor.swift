@@ -224,7 +224,8 @@ struct Editor: View {
     @ViewBuilder private var place: some View {
         let text = draft.content.place.filled
         HStack(spacing: 12) {
-            Button { picksPlace = true } label: {
+            // Otherwise the title is typed in again afterwards, and the keyboard covers the map.
+            Button { (isTyping, picksPlace) = (false, true) } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "mappin.and.ellipse").foregroundStyle(Theme.muted).frame(width: 22).accessibilityHidden(true)
                     Text(text ?? "Place").foregroundStyle(text == nil ? Theme.muted : Theme.ink).multilineTextAlignment(.leading)
