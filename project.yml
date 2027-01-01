@@ -30,6 +30,9 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_APPROACHABLE_CONCURRENCY: YES
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    # On the Mac, the provisioning profile has to have the App Groups. Without them,
+    # macOS doesn't let Days read what People leaves there.
+    REGISTER_APP_GROUPS: YES
 
 targets:
   Days:
