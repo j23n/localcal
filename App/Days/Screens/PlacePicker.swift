@@ -58,7 +58,7 @@ struct PlacePicker: View {
     }
 }
 
-/// A place on the map. A tap opens it in Apple Maps.
+/// A place on the map, below its name. A tap opens it in Apple Maps.
 struct PlaceMap: View {
     let place: String
     let spot: Spot
@@ -66,7 +66,7 @@ struct PlaceMap: View {
 
     var body: some View {
         Button { if let url { openURL(url) } } label: {
-            Map(initialPosition: .region(MKCoordinateRegion(center: spot.coordinate, latitudinalMeters: 800, longitudinalMeters: 800)), interactionModes: []) { Marker(place, coordinate: spot.coordinate).tint(Theme.accent) }
+            Map(initialPosition: .region(MKCoordinateRegion(center: spot.coordinate, latitudinalMeters: 800, longitudinalMeters: 800)), interactionModes: []) { Marker(place, coordinate: spot.coordinate).tint(Theme.accent).annotationTitles(.hidden) }
                 .allowsHitTesting(false).frame(height: 150).clipShape(.rect(cornerRadius: Theme.innerRadius)).contentShape(.rect)
         }
         .buttonStyle(.plain).id(spot)
