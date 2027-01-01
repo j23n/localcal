@@ -1,6 +1,7 @@
 import CalendarCore
 import CalendarShare
 import Contacts
+import CryptoKit
 import ImageIO
 import SwiftUI
 
@@ -85,13 +86,15 @@ final class PeopleModel {
 
     /// What People left. Without it, `people` is `nil`.
     @concurrent private static func shared() async -> (people: [KnownPerson]?, problem: String?) {
+        let again = "Turn sharing off and on again in People’s settings."
         do {
             guard let place = SharePlace.people, place.has(PeopleSnapshot.fileName) else { return (nil, nil) }
-            guard let file = try place.file(PeopleSnapshot.fileName) else { return (nil, "Its key is missing. Turn sharing off and on again in People’s settings.") }
+            guard let file = try place.file(PeopleSnapshot.fileName) else { return (nil, "Its key is missing. \(again)") }
             guard let snapshot = try PeopleSnapshot.read(file) else { return (nil, "It’s from another version of People. Update both apps.") }
             return (snapshot.people, nil)
         } catch {
             AppModel.log.error("Couldn’t read what People shares: \(String(describing: type(of: error)), privacy: .public)")
+            if error is CryptoKitError { return (nil, "It doesn’t fit its key. \(again)") }
             // A Keychain error says its number, and the others say nothing personal.
             return (nil, (error as? ShareKey.Failure)?.description ?? error.localizedDescription)
         }
