@@ -13,6 +13,8 @@ final class PeopleModel {
     private(set) var people: [KnownPerson] = []
     private(set) var source = Directory.Source.none
     private(set) var permission = Access.notAsked
+    /// Why what People shares can't be read. `nil` also when it shares nothing.
+    private(set) var problem: String?
     @ObservationIgnored var onChange: (() -> Void)?
     private let demo: [KnownPerson]?
     /// Photos that were shown already, by the names of their files.
@@ -42,7 +44,9 @@ final class PeopleModel {
         guard demo == nil else { return }
         readAccess()
         let found: (people: [KnownPerson], source: Directory.Source)
-        if let shared = await Self.shared() { found = (shared, .people) } else if permission == .allowed { found = (await Self.contacts(), .contacts) } else { found = ([], .none) }
+        let shared = await Self.shared()
+        problem = shared.problem
+        if let people = shared.people { found = (people, .people) } else if permission == .allowed { found = (await Self.contacts(), .contacts) } else { found = ([], .none) }
         guard found.people != people || found.source != source else { return }
         (people, source) = found
         let names = Set(people.compactMap(\.photo))
@@ -79,11 +83,17 @@ final class PeopleModel {
 
     // MARK: Reading
 
-    /// What People left. `nil` without it.
-    @concurrent private static func shared() async -> [KnownPerson]? {
-        do { return try SharePlace.people?.file(PeopleSnapshot.fileName).flatMap { try PeopleSnapshot.read($0) }?.people } catch {
+    /// What People left. Without it, `people` is `nil`.
+    @concurrent private static func shared() async -> (people: [KnownPerson]?, problem: String?) {
+        do {
+            guard let place = SharePlace.people, place.has(PeopleSnapshot.fileName) else { return (nil, nil) }
+            guard let file = try place.file(PeopleSnapshot.fileName) else { return (nil, "Its key is missing. Turn sharing off and on again in People’s settings.") }
+            guard let snapshot = try PeopleSnapshot.read(file) else { return (nil, "It’s from another version of People. Update both apps.") }
+            return (snapshot.people, nil)
+        } catch {
             AppModel.log.error("Couldn’t read what People shares: \(String(describing: type(of: error)), privacy: .public)")
-            return nil
+            // A Keychain error says its number, and the others say nothing personal.
+            return (nil, (error as? ShareKey.Failure)?.description ?? error.localizedDescription)
         }
     }
 
@@ -96,7 +106,7 @@ final class PeopleModel {
                 let emails = contact.emailAddresses.compactMap { Guest.address($0.value as String) }
                 let birthday = contact.birthday.flatMap { date in date.month.flatMap { month in date.day.flatMap { Birthday(year: date.year, month: month, day: $0) } } }
                 let company = contact.organizationName.filled.flatMap { $0 == name ? nil : $0 }
-                result.append(KnownPerson(id: "contact:" + contact.identifier, name: name, nickname: contact.nickname.filled, emails: emails, detail: company ?? emails.first, birthday: birthday))
+                result.append(KnownPerson(id: KnownPerson.contactPrefix + contact.identifier, name: name, nickname: contact.nickname.filled, emails: emails, detail: company ?? emails.first, birthday: birthday))
             }
         } catch { AppModel.log.error("Couldn’t read the contacts: \(String(describing: type(of: error)), privacy: .public)") }
         return result

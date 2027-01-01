@@ -30,6 +30,8 @@ Days only reads it and keeps it in memory. An event stores a guest's name, email
 
 A guest who was picked from Contacts before People shared has an ID that People doesn't know. Days then finds them by email, or by their whole name if only one person in People has it. If a name fits several people, Days asks.
 
+Days reads the file when it comes to the front and when its settings open. If the file is there but can't be read, the settings say why, and the people come from Contacts until it can.
+
 ### Photos
 
 A photo is in `Shared/photos/<name>`, where the name is 32 lowercase hex digits and `.sealed`. Days ignores a `photo` that doesn't look like that. It's a square JPEG in sRGB of at most 128 by 128 pixels, without a place or a date. It's sealed with the same key as `people-1.sealed`, with its own name in the seal.

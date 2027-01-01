@@ -140,8 +140,13 @@ struct SettingsPage: View {
                     }.row()
                 }
             }
-            if model.people.source != .people, SharePlace.people != nil { Footnote("If you use the People app, you can share your people with Days in its settings.") }
+            if let problem = model.people.problem {
+                Footnote("Days couldn’t read what People shares. \(problem)")
+            } else if model.people.source != .people, SharePlace.people != nil {
+                Footnote("If you use the People app, you can share your people with Days in its settings.")
+            }
         }
+        .task { await model.people.refresh() }
     }
 
     private var newEvents: some View {

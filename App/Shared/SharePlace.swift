@@ -13,6 +13,7 @@ nonisolated enum SharePlace {
         let folder: URL
         let key: ShareKey
 
+        func has(_ name: String) -> Bool { FileManager.default.fileExists(atPath: folder.appending(path: name).path) }
         /// `nil` before the other side has made the key.
         func file(_ name: String) throws -> SealedFile? { try key.read().map { SealedFile(folder.appending(path: name), key: $0) } }
         /// For the side that writes.
